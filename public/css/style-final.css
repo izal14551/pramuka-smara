@@ -1506,4 +1506,78 @@ textarea.form-control {
         font-size: 13px !important;
         padding: 8px 10px !important;
     }
+
+    .action-buttons {
+        width: 100% !important;
+        margin-top: 8px !important;
+    }
+
+    .action-buttons .btn-header,
+    .action-buttons .btn {
+        width: 100% !important;
+        justify-content: center !important;
+        display: inline-flex !important;
+    }
+}
+
+/* =====================================================
+   CLEAN PAGINATION STYLING REDESIGN
+===================================================== */
+.pagination {
+    margin-bottom: 0 !important;
+    gap: 4px !important;
+    display: flex !important;
+    align-items: center !important;
+}
+
+.pagination .page-item .page-link {
+    border-radius: 8px !important;
+    border: 1px solid #e2e8f0 !important;
+    color: #143d2b !important;
+    font-weight: 600 !important;
+    font-size: 13px !important;
+    padding: 6px 13px !important;
+    transition: all 0.2s ease !important;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.03) !important;
+    background-color: #ffffff !important;
+}
+
+.pagination .page-item.active .page-link {
+    background-color: #198754 !important;
+    border-color: #198754 !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 10px rgba(25, 135, 84, 0.25) !important;
+}
+
+.pagination .page-item .page-link:hover {
+    background-color: #e8f5ee !important;
+    color: #143d2b !important;
+}
+
+.pagination .page-item.disabled .page-link {
+    background-color: #f8fafb !important;
+    color: #94a3b8 !important;
+    border-color: #edf2f7 !important;
+}
+
+/* =====================================================
+   DISABLE CARD HOVER ANIMATION FOR TABLE CARDS
+===================================================== */
+.card,
+.redesigned-card,
+.card-table,
+.card:has(table),
+.card:has(.table-responsive) {
+    transform: none !important;
+    transition: none !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08) !important;
+}
+
+.card:hover,
+.redesigned-card:hover,
+.card-table:hover,
+.card:has(table):hover,
+.card:has(.table-responsive):hover {
+    transform: none !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08) !important;
 }
