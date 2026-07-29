@@ -1,42 +1,12 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login Sistem Ambalan Pramuka</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/login.css') }}">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
-</head>
-<body>
+<x-guest-layout title="Login Sistem Ambalan Pramuka">
 
     <div class="login-wrapper">
         <div class="login-card">
 
-            <div class="login-left">
+            <!-- Panel Branding Kiri (Reusable Widget) -->
+            <x-auth.branding-panel />
 
-                <div class="logo-group">
-                    <div class="logo-item">
-                        <img src="{{ asset('images/logo2.png') }}" alt="Logo Pramuka">
-                    </div>
-
-                    <div class="logo-item">
-                        <img src="{{ asset('images/logo1.png') }}" alt="Logo Sekolah">
-                    </div>
-                </div>
-
-                <h4>Sistem Informasi Manajemen Ambalan Pramuka Soegarda-Lanjar</h4>
-
-                <div class="unit-box">
-                    <span>Gugus Depan</span>
-                    <strong>SMA Negeri 1 Padamara</strong>
-                </div>
-
-                <p class="footer-left">
-                    Ambalan Soegarda-Lanjar
-                </p>
-            </div>
-
+            <!-- Form Login Kanan -->
             <div class="login-right">
                 <h2>Masuk Ke Sistem</h2>
 
@@ -47,40 +17,26 @@
                 <form method="POST" action="{{ route('login') }}">
                     @csrf
 
-                    <div class="mb-3">
-                        <label for="email" class="form-label">Email</label>
-                        <input
-                            type="email"
-                            name="email"
-                            id="email"
-                            class="form-control"
-                            placeholder="Masukkan email"
-                            value="{{ old('email') }}"
-                            required
-                            autofocus>
-                    </div>
+                    <x-shared.input
+                        label="Email"
+                        name="email"
+                        type="email"
+                        placeholder="Masukkan email"
+                        required
+                        autofocus
+                    />
 
-                    <div class="mb-3">
-                        <label for="password" class="form-label">Password</label>
+                    <x-shared.input
+                        label="Password"
+                        name="password"
+                        type="password"
+                        placeholder="Masukkan password"
+                        required
+                    />
 
-                        <div class="password-wrapper">
-                            <input
-                                type="password"
-                                name="password"
-                                id="password"
-                                class="form-control"
-                                placeholder="Masukkan password"
-                                required>
-
-                            <button type="button" class="toggle-password" onclick="togglePassword()">
-                                👁️
-                            </button>
-                        </div>
-                    </div>
-
-                    <button type="submit" class="btn-login">
+                    <x-shared.button type="submit" variant="primary">
                         Login
-                    </button>
+                    </x-shared.button>
                 </form>
 
                 <p class="footer-right">
@@ -92,54 +48,55 @@
         </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <script>
-    const AppAlert = Swal.mixin({
-        customClass: {
-            popup: 'app-swal',
-            title: 'app-swal-title',
-            confirmButton: 'app-swal-confirm',
-            cancelButton: 'app-swal-cancel'
-        },
+    <x-slot:scripts>
+        <script>
+            const AppAlert = Swal.mixin({
+                customClass: {
+                    popup: 'app-swal',
+                    title: 'app-swal-title',
+                    confirmButton: 'app-swal-confirm',
+                    cancelButton: 'app-swal-cancel'
+                },
+                buttonsStyling: false,
+                showClass: {
+                    popup: 'animate__animated animate__fadeInDown'
+                },
+                hideClass: {
+                    popup: 'animate__animated animate__fadeOutUp'
+                }
+            });
 
-        buttonsStyling: false,
-
-        showClass: {
-            popup: 'animate__animated animate__fadeInDown'
-        },
-
-        hideClass: {
-            popup: 'animate__animated animate__fadeOutUp'
-        }
-
-    });
-    </script>
-    @if ($errors->has('email'))
-    <script>
-            AppAlert.fire({
-            icon: 'error',
-            title: 'Login Gagal',
-            text: 'Email atau password yang Anda masukkan salah.',
-            confirmButtonText: 'Coba Lagi',
-            confirmButtonColor: '#198754',
-            width: '330px'
-        });
-    </script>
-    @endif
-    <script>
-        function togglePassword() {
-            const password = document.getElementById('password');
-            const button = document.querySelector('.toggle-password');
-
-            if (password.type === 'password') {
-                password.type = 'text';
-                button.textContent = '🙈';
-            } else {
-                password.type = 'password';
-                button.textContent = '👁️';
+            function togglePasswordVisibility(inputId, btn) {
+                const input = document.getElementById(inputId);
+                const icon = btn.querySelector('i');
+                if (input) {
+                    if (input.type === 'password') {
+                        input.type = 'text';
+                        if (icon) {
+                            icon.className = 'bi bi-eye-slash';
+                        }
+                    } else {
+                        input.type = 'password';
+                        if (icon) {
+                            icon.className = 'bi bi-eye';
+                        }
+                    }
+                }
             }
-        }
-    </script>
+        </script>
 
-</body>
-</html>
+        @if ($errors->has('email') || $errors->has('password'))
+            <script>
+                AppAlert.fire({
+                    icon: 'error',
+                    title: 'Login Gagal',
+                    text: 'Email atau password yang Anda masukkan salah.',
+                    confirmButtonText: 'Coba Lagi',
+                    confirmButtonColor: '#198754',
+                    width: '330px'
+                });
+            </script>
+        @endif
+    </x-slot:scripts>
+
+</x-guest-layout>
