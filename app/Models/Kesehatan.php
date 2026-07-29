@@ -1,0 +1,29 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class Kesehatan extends Model
+{
+    protected $fillable = [
+
+        'anggota_id',
+
+        'golongan_darah',
+
+        'riwayat_penyakit',
+
+        'alergi',
+
+        'kondisi_khusus',
+
+        'status_kelayakan',
+
+    ];
+
+    public function anggota()
+    {
+        return $this->belongsTo(Anggota::class);
+    }
+}
