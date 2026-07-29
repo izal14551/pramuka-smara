@@ -4,9 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Anggota;
 use App\Models\StrukturOrganisasi;
+use App\Services\DocumentStorageService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
-use App\Services\DocumentStorageService;
 
 class StrukturOrganisasiController extends Controller
 {
@@ -22,49 +22,24 @@ class StrukturOrganisasiController extends Controller
     public function index(Request $request)
     {
         $search = $request->search;
-
-        $urutan = $this->urutanJabatan();
-
-        $case = "CASE";
-
-        foreach ($urutan as $i => $jabatan) {
-
-            $case .= " WHEN jabatan='{$jabatan}' THEN {$i}";
-
-        }
-
-        $case .= " END";
+        $orderSql = StrukturOrganisasi::orderByJabatanSql();
 
         $data = StrukturOrganisasi::with('anggota')
-
             ->when($search, function ($query) use ($search) {
-
                 $query->where('jabatan', 'like', "%{$search}%")
-
                     ->orWhere('periode', 'like', "%{$search}%")
-
                     ->orWhereHas('anggota', function ($q) use ($search) {
-
                         $q->where('nama', 'like', "%{$search}%");
-
                     });
-
             })
-
-            ->orderByRaw($case)
-
-            ->orderBy('anggota_id')
-
+            ->orderByRaw($orderSql)
+            ->orderBy('id', 'asc')
             ->paginate(10)
-
             ->withQueryString();
 
         return view(
             'struktur-organisasi.index',
-            compact(
-                'data',
-                'search'
-            )
+            compact('data', 'search')
         );
     }
 
@@ -72,11 +47,11 @@ class StrukturOrganisasiController extends Controller
     {
         $this->checkAdmin();
 
-        return view('struktur-organisasi.create',[
-            'anggota'=>Anggota::where('status','Aktif')
-                ->whereNotIn('id',StrukturOrganisasi::pluck('anggota_id'))
+        return view('struktur-organisasi.create', [
+            'anggota' => Anggota::where('status', 'Aktif')
+                ->whereNotIn('id', StrukturOrganisasi::pluck('anggota_id'))
                 ->orderBy('nama')->get(),
-            'jabatan'=>StrukturOrganisasi::daftarJabatan()
+            'jabatan' => StrukturOrganisasi::daftarJabatan(),
         ]);
     }
 
@@ -85,64 +60,61 @@ class StrukturOrganisasiController extends Controller
         $this->checkAdmin();
 
         $request->validate([
-            'anggota_id'=>'required|exists:anggotas,id',
-            'jabatan'=>'required',
-            'periode'=>'required'
+            'anggota_id' => 'required|exists:anggotas,id',
+            'jabatan' => 'required',
+            'periode' => 'required',
         ]);
 
-        if(StrukturOrganisasi::where('anggota_id',$request->anggota_id)->exists()){
+        if (StrukturOrganisasi::where('anggota_id', $request->anggota_id)->exists()) {
             return back()->withInput()->withErrors([
-                'anggota_id'=>'Anggota tersebut sudah menjadi pengurus.'
+                'anggota_id' => 'Anggota tersebut sudah menjadi pengurus.',
             ]);
         }
 
-        if(StrukturOrganisasi::where('jabatan',$request->jabatan)->count()>=StrukturOrganisasi::kuotaJabatan($request->jabatan)){
+        if (StrukturOrganisasi::where('jabatan', $request->jabatan)->count() >= StrukturOrganisasi::kuotaJabatan($request->jabatan)) {
             return back()->withInput()->withErrors([
-                'jabatan'=>'Kuota jabatan sudah penuh.'
+                'jabatan' => 'Kuota jabatan sudah penuh.',
             ]);
         }
 
-        StrukturOrganisasi::create($request->only('anggota_id','jabatan','periode'));
+        StrukturOrganisasi::create($request->only('anggota_id', 'jabatan', 'periode'));
 
         $this->generatePdf(false);
 
         return redirect()
             ->route('struktur-organisasi.index')
-            ->with(
-                'success',
-                'Struktur organisasi berhasil ditambahkan.'
-            );
+            ->with('success', 'Struktur organisasi berhasil ditambahkan.');
     }
 
     public function edit($id)
     {
         $this->checkAdmin();
 
-        return view('struktur-organisasi.edit',[
-            'struktur'=>StrukturOrganisasi::findOrFail($id),
-            'anggota'=>Anggota::where('status','Aktif')->orderBy('nama')->get(),
-            'jabatan'=>StrukturOrganisasi::daftarJabatan()
+        return view('struktur-organisasi.edit', [
+            'struktur' => StrukturOrganisasi::findOrFail($id),
+            'anggota' => Anggota::where('status', 'Aktif')->orderBy('nama')->get(),
+            'jabatan' => StrukturOrganisasi::daftarJabatan(),
         ]);
     }
 
-    public function update(Request $request,$id)
+    public function update(Request $request, $id)
     {
         $this->checkAdmin();
 
         $request->validate([
-            'anggota_id'=>'required|exists:anggotas,id',
-            'jabatan'=>'required',
-            'periode'=>'required'
+            'anggota_id' => 'required|exists:anggotas,id',
+            'jabatan' => 'required',
+            'periode' => 'required',
         ]);
 
-        $struktur=StrukturOrganisasi::findOrFail($id);
+        $struktur = StrukturOrganisasi::findOrFail($id);
 
-        $struktur->update($request->only('anggota_id','jabatan','periode'));
+        $struktur->update($request->only('anggota_id', 'jabatan', 'periode'));
 
         $this->generatePdf(false);
 
         return redirect()->route('struktur-organisasi.index')
-            ->with('success','Struktur organisasi berhasil diperbarui.');
+            ->with('success', 'Struktur organisasi berhasil diperbarui.');
     }
 
     public function destroy($id)
@@ -154,54 +126,22 @@ class StrukturOrganisasiController extends Controller
         $this->generatePdf(false);
 
         return redirect()->route('struktur-organisasi.index')
-            ->with('success','Struktur organisasi berhasil dihapus.');
+            ->with('success', 'Struktur organisasi berhasil dihapus.');
     }
 
-    private function urutanJabatan()
-    {
-        return [
-            'Ka Mabigus',
-            'Pembina 1',
-            'Pembina 2',
-            'Pembina 3',
-            'Pembina 4',
-            'Pelatih 1',
-            'Pelatih 2',
-            'Pradana Putra',
-            'Pradana Putri',
-            'Jurdat Putra',
-            'Jurdat Putri',
-            'Kerani Putra',
-            'Kerani Putri',
-            'Juang Putra',
-            'Juang Putri',
-            'Tekpram',
-            'Humas',
-            'Satgas',
-            'Danus',
-            'Perkap',
-        ];
-    }
-
-    public function generatePdf($redirect=true)
+    public function generatePdf($redirect = true)
     {
         $this->checkAdmin();
+        $orderSql = StrukturOrganisasi::orderByJabatanSql();
 
-        $urutan = $this->urutanJabatan();
+        $tahun = date('Y');
 
-        $case="CASE";
-        foreach($urutan as $i=>$jabatan){
-            $case.=" WHEN jabatan='{$jabatan}' THEN {$i}";
-        }
-        $case.=" END";
-
-        $tahun=date('Y');
-
-        $struktur=StrukturOrganisasi::with('anggota')
-            ->orderByRaw($case)
+        $struktur = StrukturOrganisasi::with('anggota')
+            ->orderByRaw($orderSql)
+            ->orderBy('id', 'asc')
             ->get();
 
-        $pdf=Pdf::loadView('pdf.struktur-organisasi',compact('struktur','tahun'));
+        $pdf = Pdf::loadView('pdf.struktur-organisasi', compact('struktur', 'tahun'));
 
         DocumentStorageService::saveGeneratedDocument(
             'Struktur Organisasi '.$tahun,
@@ -213,9 +153,9 @@ class StrukturOrganisasiController extends Controller
             auth()->id()
         );
 
-        if($redirect){
+        if ($redirect) {
             return redirect()->route('dokumen.index')
-                ->with('success','PDF Struktur Organisasi berhasil diperbarui dan diarsipkan.');
+                ->with('success', 'PDF Struktur Organisasi berhasil diperbarui dan diarsipkan.');
         }
 
         return true;

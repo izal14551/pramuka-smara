@@ -2,187 +2,98 @@
 
 @section('content')
 
+@php
+    $headers = [
+        ['label' => 'No', 'style' => 'width: 50px;', 'class' => 'text-center'],
+        ['label' => 'Nama Anggota', 'style' => 'width: 250px;', 'class' => 'text-start'],
+        ['label' => 'Jabatan', 'style' => 'width: 220px;', 'class' => 'text-start'],
+        ['label' => 'Periode', 'style' => 'width: 140px;', 'class' => 'text-center'],
+    ];
+
+    if (auth()->user()->isAdmin()) {
+        $headers[] = ['label' => 'Aksi', 'style' => 'width: 180px;', 'class' => 'text-center'];
+    }
+@endphp
+
 <div class="container-fluid">
+    <div class="card shadow-sm border-0 redesigned-card">
 
-    <div class="card shadow-sm border-0">
+        {{-- Shared Page Header --}}
+        <x-shared.page-header
+            title="Struktur Organisasi"
+            subtitle="Kelola data kepengurusan Ambalan Pramuka Soegarda - Lanjar"
+            icon="bi bi-diagram-3-fill"
+        >
+            <x-slot:actionSlot>
+                @if(auth()->user()->isAdmin())
+                    <a href="{{ route('struktur.generate.pdf') }}" class="btn btn-danger btn-header">
+                        <i class="bi bi-file-earmark-pdf-fill me-1"></i> Generate PDF
+                    </a>
+                    <a href="{{ route('struktur-organisasi.create') }}" class="btn btn-success btn-header">
+                        <i class="bi bi-plus-circle-fill me-1"></i> Tambah Struktur
+                    </a>
+                @endif
+            </x-slot:actionSlot>
+        </x-shared.page-header>
 
-    <div class="card-header app-header d-flex justify-content-between align-items-center flex-wrap">
+        <div class="card-body p-3 p-md-4">
 
-    <div>
-
-        <h4 class="mb-0">
-
-            Struktur Organisasi
-
-        </h4>
-
-        <small>
-
-            Kelola struktur organisasi Ambalan Pramuka
-
-        </small>
-
-    </div>
-
-    <div class="d-flex gap-2">
-        @if(auth()->user()->isAdmin())
-            <a href="{{ route('struktur.generate.pdf') }}"
-                class="btn btn-danger btn-header">
-
-                <i class="bi bi-file-earmark-pdf-fill"></i>
-
-                Generate PDF
-
-            </a>
-            <a href="{{ route('struktur-organisasi.create') }}"
-                class="btn btn-success btn-header">
-
-                    <i class="bi bi-plus-circle-fill"></i>
-
-                    Tambah Struktur
-
-            </a>
-
-        @endif
-
-    </div>
-
-</div>
-
-<div class="card-body">
-    <form method="GET"
-      action="{{ route('struktur-organisasi.index') }}"
-      class="mb-4">
-
-      <div class="input-group">
-
-            <span class="input-group-text bg-white">
-
-                <i class="bi bi-search text-success"></i>
-
-            </span>
-
-            <input
-                type="text"
-                name="search"
-                class="form-control"
+            {{-- Shared Search Bar --}}
+            <x-shared.search-bar
+                :action="route('struktur-organisasi.index')"
                 placeholder="Cari nama anggota, jabatan, atau periode..."
-                value="{{ request('search') }}">
+            />
 
-            <a
-                href="{{ route('struktur-organisasi.index') }}"
-                class="btn btn-secondary btn-square">
-
-                <i class="bi bi-arrow-clockwise"></i>
-
-            </a>
+            {{-- Shared Table Component with Colgroup Locking --}}
+            <x-shared.table
+                :headers="$headers"
+                :pagination="$data"
+                min-width="840px"
+                :fixed="true"
+            >
+                @forelse ($data as $row)
+                    <tr>
+                        <td class="text-center text-muted fw-bold text-nowrap" style="padding: 12px 14px;">
+                            {{ $loop->iteration + ($data->currentPage() - 1) * $data->perPage() }}
+                        </td>
+                        <td class="fw-semibold text-dark text-start" style="padding: 12px 14px; white-space: normal; word-break: break-word;">
+                            {{ $row->anggota->nama ?? '-' }}
+                        </td>
+                        <td class="text-start text-nowrap fw-medium text-dark" style="padding: 12px 14px;">
+                            {{ $row->jabatan }}
+                        </td>
+                        <td class="text-center text-nowrap" style="padding: 12px 14px;">
+                            {{ $row->periode ?? '-' }}
+                        </td>
+                        @if(auth()->user()->isAdmin())
+                            <td class="text-center text-nowrap" style="padding: 12px 14px;">
+                                <div class="d-flex justify-content-center align-items-center gap-1">
+                                    <a href="{{ route('struktur-organisasi.edit', $row->id) }}" class="btn btn-warning btn-sm text-nowrap px-2 py-1" title="Edit Data">
+                                        <i class="bi bi-pencil-square me-1"></i>Edit
+                                    </a>
+                                    <form action="{{ route('struktur-organisasi.destroy', $row->id) }}" method="POST" class="d-inline-block m-0 p-0">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-danger btn-sm btn-delete text-nowrap px-2 py-1" title="Hapus Data">
+                                            <i class="bi bi-trash-fill me-1"></i>Hapus
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        @endif
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="{{ auth()->user()->isAdmin() ? 5 : 4 }}" class="text-center text-muted py-4">
+                            <i class="bi bi-diagram-3 d-block fs-2 mb-2 text-muted"></i>
+                            Belum ada data struktur organisasi.
+                        </td>
+                    </tr>
+                @endforelse
+            </x-shared.table>
 
         </div>
-
-    </form>
-
-    <div class="table-responsive">
-
-        <table class="table table-bordered table-hover align-middle text-nowrap">
-
-            <thead class="table-success text-center">
-
-                <tr>
-
-                    <th style="width:40px">No</th>
-                    <th style="width:220px">Nama Anggota</th>
-                    <th style="width:180px">Jabatan</th>
-                    <th style="width:160px">Periode</th>
-                    @if(auth()->user()->isAdmin())
-
-                        <th width="190">Aksi</th>
-
-                    @endif
-
-                </tr>
-
-            </thead>
-
-            <tbody>
-
-                @forelse($data as $row)
-
-                <tr>
-                    <td class="text-center">
-                        {{ $data->firstItem() + $loop->index }}
-                    </td>
-
-                    <td>
-                        {{ $row->anggota->nama ?? '-' }}
-                    </td>
-
-                    <td>
-                        {{ $row->jabatan }}
-                    </td>
-
-                    <td class="text-center">
-                        {{ $row->periode }}
-                    </td>
-                    @if(auth()->user()->isAdmin())
-                        <td>
-
-                            <div class="action-buttons">
-
-                                <a href="{{ route('struktur-organisasi.edit',$row->id) }}"
-                                    class="btn btn-warning btn-action">
-
-                                        <i class="bi bi-pencil-square"></i>
-
-                                        Edit
-
-                                </a>
-
-                                <form
-                                    action="{{ route('struktur-organisasi.destroy',$row->id) }}"
-                                    method="POST">
-
-                                    @csrf
-                                    @method('DELETE')
-
-                                    <button
-                                        class="btn btn-danger btn-action">
-                                        <i class="bi bi-trash-fill"></i>
-                                        Hapus
-                                    </button>
-
-                                </form>
-
-                            </div>
-
-                        </td>
-                    @endif
-                </tr>
-
-                @empty
-
-                <tr>
-                    <td colspan="{{ auth()->user()->isAdmin() ? 5 : 4 }}" class="text-center">
-                        Belum ada data struktur
-                    </td>
-                </tr>
-
-                @endforelse
-
-            </tbody>
-
-        </table>
-
     </div>
-    <div class="mt-4 d-flex justify-content-end">
-
-        {{ $data->links() }}
-
-    </div>
-
-    </div>
-
-</div>
-
 </div>
 
 @endsection

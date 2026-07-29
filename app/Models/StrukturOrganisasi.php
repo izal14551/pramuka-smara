@@ -27,14 +27,13 @@ class StrukturOrganisasi extends Model
 
     /*
     |--------------------------------------------------------------------------
-    | Daftar Jabatan (Urutan Resmi Ambalan)
+    | Daftar Jabatan (Urutan Hirarki Resmi Ambalan)
     |--------------------------------------------------------------------------
     */
 
     public static function daftarJabatan()
     {
         return [
-
             'Ka Mabigus',
 
             'Pembina 1',
@@ -62,7 +61,6 @@ class StrukturOrganisasi extends Model
             'Satgas',
             'Danus',
             'Perkap',
-
         ];
     }
 
@@ -75,78 +73,41 @@ class StrukturOrganisasi extends Model
     public static function kuotaJabatan($jabatan)
     {
         return match ($jabatan) {
-
             'Ka Mabigus' => 1,
-
             'Pembina 1' => 1,
             'Pembina 2' => 1,
             'Pembina 3' => 1,
             'Pembina 4' => 1,
-
             'Pelatih 1' => 1,
             'Pelatih 2' => 1,
-
             'Pradana Putra' => 1,
             'Pradana Putri' => 1,
-
             'Jurdat Putra' => 1,
             'Jurdat Putri' => 1,
-
             'Kerani Putra' => 1,
             'Kerani Putri' => 1,
-
             'Juang Putra' => 1,
             'Juang Putri' => 1,
-
+            'Evabang' => 6,
             'Tekpram' => 6,
-            'Humas'    => 6,
-            'Satgas'   => 6,
-            'Danus'    => 6,
-            'Perkap'   => 6,
-
-            default => 0,
+            'Perkap' => 6,
+            'Humas' => 6,
+            'Giat' => 6,
+            'Satgas' => 6,
+            'Danus' => 6,
+            default => 10,
         };
     }
 
     /*
     |--------------------------------------------------------------------------
-    | Urutan Jabatan
+    | Urutan Jabatan untuk Penyortiran
     |--------------------------------------------------------------------------
     */
 
     public static function urutanJabatan()
     {
-        return [
-
-            'Ka Mabigus',
-
-            'Pembina 1',
-            'Pembina 2',
-            'Pembina 3',
-            'Pembina 4',
-
-            'Pelatih 1',
-            'Pelatih 2',
-
-            'Pradana Putra',
-            'Pradana Putri',
-
-            'Jurdat Putra',
-            'Jurdat Putri',
-
-            'Kerani Putra',
-            'Kerani Putri',
-
-            'Juang Putra',
-            'Juang Putri',
-
-            'Tekpram',
-            'Humas',
-            'Satgas',
-            'Danus',
-            'Perkap',
-
-        ];
+        return self::daftarJabatan();
     }
 
     /*
@@ -157,14 +118,13 @@ class StrukturOrganisasi extends Model
 
     public static function orderByJabatanSql()
     {
-        $case = "CASE";
+        $case = 'CASE';
 
         foreach (self::urutanJabatan() as $index => $jabatan) {
-
             $case .= " WHEN jabatan='{$jabatan}' THEN {$index}";
         }
 
-        $case .= " ELSE 999 END";
+        $case .= ' ELSE 999 END';
 
         return $case;
     }
