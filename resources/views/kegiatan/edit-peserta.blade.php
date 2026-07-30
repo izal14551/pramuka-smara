@@ -2,603 +2,275 @@
 
 @section('content')
 
+@php
+    $headers = [
+        ['label' => 'Pilih', 'style' => 'width: 60px;', 'class' => 'text-center'],
+        ['label' => 'Nama Anggota', 'style' => 'width: 250px;', 'class' => 'text-start'],
+        ['label' => 'Kelas', 'style' => 'width: 120px;', 'class' => 'text-center'],
+        ['label' => 'Status Kesehatan', 'style' => 'width: 220px;', 'class' => 'text-start'],
+    ];
+@endphp
+
 <div class="container-fluid">
+    <div class="card shadow-sm border-0 redesigned-card">
 
-    <div class="card shadow-sm border-0">
-
-        {{-- Header --}}
-        <div class="card-header app-header d-flex justify-content-between align-items-center flex-wrap">
-
-            <div>
-
-                <h4 class="mb-1">
-
-                    Edit Peserta Kegiatan
-
-                </h4>
-
-                <small>
-
-                    {{ $kegiatan->nama_kegiatan }}
-
-                </small>
-
-            </div>
-
-             <a href="{{ route('kegiatan.detail', $kegiatan->id) }}"
-                class="btn btn-secondary btn-app">
-                    <i class="bi bi-arrow-left"></i>
-                    Kembali
+        {{-- Page Header --}}
+        <x-shared.page-header
+            title="Edit Peserta Kegiatan"
+            subtitle="{{ $kegiatan->nama_kegiatan }}"
+            icon="bi bi-person-check-fill"
+        >
+            <x-slot:actionSlot>
+                <a href="{{ route('kegiatan.detail', $kegiatan->id) }}" class="btn btn-secondary btn-header">
+                    <i class="bi bi-arrow-left me-1"></i> Kembali
                 </a>
+            </x-slot:actionSlot>
+        </x-shared.page-header>
 
-        </div>
-
-        {{-- Body --}}
-        <div class="card-body">
-
-            {{-- Error Validation --}}
-            @if ($errors->any())
-
-                <div class="alert alert-danger">
-
-                    <ul class="mb-0">
-
-                        @foreach ($errors->all() as $error)
-
-                            <li>{{ $error }}</li>
-
-                        @endforeach
-
-                    </ul>
-
-                </div>
-
-            @endif
-
-            <form action="{{ route('kegiatan.update-peserta', $kegiatan->id) }}"
-                  method="POST">
-
+        <div class="card-body p-3 p-md-4">
+            <form action="{{ route('kegiatan.update-peserta', $kegiatan->id) }}" method="POST">
                 @csrf
                 @method('PUT')
 
-                {{-- Informasi --}}
-                <div class="row mb-4">
-
-                    <div class="col-md-4">
-
-                        <div class="border rounded p-3 h-100">
-
-                            <small class="text-muted">
-
-                                Nama Kegiatan
-
-                            </small>
-
-                            <h6 class="mb-0 mt-1">
-
-                                {{ $kegiatan->nama_kegiatan }}
-
-                            </h6>
-
+                {{-- Summary Stats Row --}}
+                <div class="row g-3 mb-4">
+                    <div class="col-12 col-md-4">
+                        <div class="p-3 bg-light rounded border h-100">
+                            <small class="text-muted d-block fw-medium">Nama Kegiatan</small>
+                            <span class="fw-bold text-dark fs-6 d-block mt-1">{{ $kegiatan->nama_kegiatan }}</span>
                         </div>
-
                     </div>
-
-                    <div class="col-md-4">
-
-                        <div class="border rounded p-3 h-100">
-
-                            <small class="text-muted">
-
-                                Total Anggota
-
-                            </small>
-
-                            <h4 class="mb-0 mt-1">
-
-                                {{ $anggota->count() }}
-
-                            </h4>
-
+                    <div class="col-12 col-md-4">
+                        <x-shared.stat-card
+                            title="Total Anggota"
+                            :value="$anggota->count()"
+                            icon="bi-people-fill"
+                            color-class="text-primary"
+                            border-class="border-primary"
+                        />
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <div class="card shadow-sm border-0 border-start border-4 border-success h-100">
+                            <div class="card-body p-3 d-flex align-items-center justify-content-between">
+                                <div>
+                                    <small class="text-muted text-uppercase fw-semibold d-block">Peserta Dipilih</small>
+                                    <h4 class="mb-0 fw-bold text-success" id="jumlahDipilih">{{ count($pesertaTerpilih) }}</h4>
+                                </div>
+                                <div class="stat-icon bg-success bg-opacity-10 text-success rounded p-2 fs-3">
+                                    <i class="bi bi-check-circle-fill"></i>
+                                </div>
+                            </div>
                         </div>
-
                     </div>
-
-                    <div class="col-md-4">
-
-                        <div class="border rounded p-3 h-100">
-
-                            <small class="text-muted">
-
-                                Peserta Dipilih
-
-                            </small>
-
-                            <h4
-                                class="mb-0 mt-1 text-success"
-                                id="jumlahDipilih">
-
-                                {{ count($pesertaTerpilih) }}
-
-                            </h4>
-
-                        </div>
-
-                    </div>
-
                 </div>
 
-                {{-- Search dan Action --}}
-                <div class="row align-items-end mb-4">
-
-                    <div class="col-md-6">
-
-                        <label class="form-label">
-
-                            Cari Anggota
-
+                {{-- Search & Action Controls --}}
+                <div class="row align-items-end g-3 mb-4">
+                    <div class="col-12 col-md-6">
+                        <label for="searchAnggota" class="form-label fw-semibold text-secondary mb-1">
+                            <i class="bi bi-search me-1"></i>Cari Anggota
                         </label>
-
                         <input
                             type="text"
                             id="searchAnggota"
                             class="form-control"
-                            placeholder="Cari nama anggota...">
-
+                            placeholder="Ketik nama anggota untuk memfilter..."
+                        >
                     </div>
-
-                    <div class="col-md-6 text-md-end mt-3 mt-md-0">
-
-                        <button
-                            type="button"
-                            id="pilihSemua"
-                            class="btn btn-success btn-app">
-
-                            <i class="bi bi-check2-square"></i>
-
-                            Pilih Semua
-
-                        </button>
-                        <button
-                            type="button"
-                            id="resetPilihan"
-                            class="btn btn-reset btn-app">
-
-                            <i class="bi bi-arrow-clockwise"></i>
-
-                            Reset
-
-                        </button>
-
+                    <div class="col-12 col-md-6 text-md-end">
+                        <div class="d-flex gap-2 justify-content-md-end">
+                            <button type="button" id="pilihSemua" class="btn btn-outline-success">
+                                <i class="bi bi-check2-square me-1"></i> Pilih Semua
+                            </button>
+                            <button type="button" id="resetPilihan" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-clockwise me-1"></i> Reset Pilihan
+                            </button>
+                        </div>
                     </div>
-
                 </div>
 
-                {{-- Tabel Peserta --}}
-<div class="table-responsive">
+                {{-- Table Component --}}
+                <x-shared.table
+                    :headers="$headers"
+                    min-width="700px"
+                    :fixed="true"
+                >
+                    <tbody id="anggotaTable">
+                        @forelse($anggota as $item)
+                            <tr class="anggota-row selectable-row" style="cursor: pointer;">
+                                {{-- Checkbox --}}
+                                <td class="text-center" style="padding: 12px 14px;">
+                                    <input
+                                        type="checkbox"
+                                        class="form-check-input anggota-checkbox"
+                                        name="anggota_id[]"
+                                        value="{{ $item->id }}"
+                                        {{ in_array($item->id, $pesertaTerpilih) ? 'checked' : '' }}
+                                        style="width: 18px; height: 18px; cursor: pointer;"
+                                    >
+                                </td>
 
-    <table class="table table-bordered table-hover align-middle">
+                                {{-- Nama --}}
+                                <td class="nama-anggota text-start" style="padding: 12px 14px;">
+                                    <strong class="text-dark d-block">{{ $item->nama }}</strong>
+                                    @if(!empty($item->nis))
+                                        <small class="text-muted" style="font-size: 11px;">NIS: {{ $item->nis }}</small>
+                                    @endif
+                                </td>
 
-        <thead class="table-success text-center">
+                                {{-- Kelas --}}
+                                <td class="text-center text-nowrap" style="padding: 12px 14px;">
+                                    {{ $item->kelas ?? '-' }}
+                                </td>
 
-            <tr>
+                                {{-- Status Kesehatan --}}
+                                <td class="text-start" style="padding: 12px 14px;">
+                                    @if($item->kesehatan)
+                                        @if($item->kesehatan->status_kelayakan == 'Layak')
+                                            <span class="badge bg-success me-1">Layak</span>
+                                        @elseif($item->kesehatan->status_kelayakan == 'Perlu Perhatian')
+                                            <span class="badge bg-warning text-dark me-1">Perlu Perhatian</span>
+                                        @else
+                                            <span class="badge bg-danger me-1">Tidak Disarankan</span>
+                                        @endif
 
-                <th width="60" class="text-center">
+                                        @if(!empty($item->kesehatan->riwayat_penyakit))
+                                            <small class="text-muted d-block mt-1" style="font-size: 11px;">
+                                                Riwayat: {{ $item->kesehatan->riwayat_penyakit }}
+                                            </small>
+                                        @endif
+                                    @else
+                                        <span class="badge bg-secondary">Belum Ada Data</span>
+                                    @endif
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-4">
+                                    Belum ada data anggota ambalan.
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </x-shared.table>
 
-                    Pilih
+                <hr class="my-4">
 
-                </th>
-
-                <th>
-
-                    Nama Anggota
-
-                </th>
-
-                <th width="150">
-
-                    Kelas
-
-                </th>
-
-                <th width="220">
-
-                    Status Kesehatan
-
-                </th>
-
-            </tr>
-
-        </thead>
-
-        <tbody id="anggotaTable">
-
-            @forelse($anggota as $item)
-
-            <tr class="anggota-row selectable-row">
-
-                {{-- Checkbox --}}
-                <td class="text-center">
-
-                    <input
-                        type="checkbox"
-                        class="form-check-input anggota-checkbox"
-                        name="anggota_id[]"
-                        value="{{ $item->id }}"
-                        {{ in_array($item->id, $pesertaTerpilih) ? 'checked' : '' }}>
-
-                </td>
-
-                {{-- Nama --}}
-                <td class="nama-anggota">
-
-                    <strong>
-
-                        {{ $item->nama }}
-
-                    </strong>
-
-                    @if(!empty($item->nis))
-
-                        <br>
-
-                        <small class="text-muted">
-
-                            NIS :
-                            {{ $item->nis }}
-
-                        </small>
-
-                    @endif
-
-                </td>
-
-                {{-- Kelas --}}
-                <td>
-
-                    {{ $item->kelas ?? '-' }}
-
-                </td>
-
-                {{-- Status --}}
-                <td>
-
-                    @if($item->kesehatan)
-
-                        @if($item->kesehatan->status_kelayakan == 'Layak')
-
-                            <span class="badge bg-success">
-                                Layak
-                            </span>
-
-                        @elseif($item->kesehatan->status_kelayakan == 'Perlu Perhatian')
-
-                            <span class="badge bg-warning text-dark">
-                                Perlu Perhatian
-                            </span>
-
-                        @else
-
-                            <span class="badge bg-danger">
-                                Tidak Disarankan
-                            </span>
-                        @endif
-
-                        @if(!empty($item->kesehatan->riwayat_penyakit))
-
-                            <div class="small text-muted mt-1">
-
-                                {{ $item->kesehatan->riwayat_penyakit }}
-
-                            </div>
-
-                        @endif
-
-                    @else
-
-                        <span class="badge bg-secondary">
-
-                            Belum Ada Data
-
+                {{-- Footer Bar --}}
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="fw-semibold text-secondary">Total Peserta Dipilih:</span>
+                        <span class="badge bg-success fs-6 px-3 py-2" id="counterPeserta">
+                            {{ count($pesertaTerpilih) }}
                         </span>
+                    </div>
 
-                    @endif
+                    <div class="d-flex gap-2">
+                        <a href="{{ route('kegiatan.detail', $kegiatan->id) }}" class="btn btn-secondary px-4 py-2">
+                            <i class="bi bi-x-circle me-1"></i> Batal
+                        </a>
+                        <button type="submit" class="btn btn-success px-4 py-2">
+                            <i class="bi bi-check-circle-fill me-1"></i> Simpan Perubahan
+                        </button>
+                    </div>
+                </div>
 
-                </td>
-
-            </tr>
-
-            @empty
-
-            <tr>
-
-                <td colspan="4"
-                    class="text-center py-4 text-muted">
-
-                    Belum ada data anggota.
-
-                </td>
-
-            </tr>
-
-            @endforelse
-
-        </tbody>
-
-    </table>
-
-</div>
-
-<hr class="my-4">
-
-<div class="d-flex justify-content-between align-items-center flex-wrap">
-
-    <div>
-
-        <strong>
-
-            Total Peserta Dipilih :
-
-        </strong>
-
-        <span
-            class="badge bg-success fs-6"
-            id="counterPeserta">
-
-            {{ count($pesertaTerpilih) }}
-
-        </span>
-
+            </form>
+        </div>
     </div>
-
-    {{-- Tombol --}}
-<div class="d-flex gap-2">
-
-    <button
-        type="submit"
-        class="btn btn-success btn-app">
-        <i class="bi bi-check-circle-fill"></i>
-
-        Simpan Perubahan
-
-    </button>
-
-    <a href="{{ route('kegiatan.detail', $kegiatan->id) }}"
-        class="btn btn-secondary btn-app">
-            <i class="bi bi-x-circle"></i>
-            Batal
-    </a>
-
 </div>
 
-</form>
+<style>
+.selectable-row.selected {
+    background-color: rgba(25, 135, 84, 0.08) !important;
+}
+</style>
 
-</div>
-
-</div>
-
-</div>
-
-{{-- Javascript --}}
 <script>
-
 document.addEventListener('DOMContentLoaded', function () {
+    const searchInput = document.getElementById('searchAnggota');
+    const tableBody = document.getElementById('anggotaTable');
+    const btnPilihSemua = document.getElementById('pilihSemua');
+    const btnReset = document.getElementById('resetPilihan');
+    const counter = document.getElementById('counterPeserta');
+    const jumlahDipilih = document.getElementById('jumlahDipilih');
 
-    const searchInput     = document.getElementById('searchAnggota');
-    const tableBody       = document.getElementById('anggotaTable');
-
-    const btnPilihSemua   = document.getElementById('pilihSemua');
-    const btnReset        = document.getElementById('resetPilihan');
-
-    const counter         = document.getElementById('counterPeserta');
-    const jumlahDipilih   = document.getElementById('jumlahDipilih');
-
-    const checkboxes = Array.from(
-        document.querySelectorAll('.anggota-checkbox')
-    );
-
+    const checkboxes = Array.from(document.querySelectorAll('.anggota-checkbox'));
     const kondisiAwal = checkboxes.map(cb => cb.checked);
 
-
-
-    function updateCounter(){
-
+    function updateCounter() {
         let total = 0;
-
-        checkboxes.forEach(function(cb){
-
-            if(cb.checked){
-
-                total++;
-
-            }
-
+        checkboxes.forEach(function(cb) {
+            if(cb.checked) total++;
         });
-
         counter.textContent = total;
         jumlahDipilih.textContent = total;
-
     }
 
-
-
-    function updateRowColor(){
-
-        checkboxes.forEach(function(cb){
-
+    function updateRowColor() {
+        checkboxes.forEach(function(cb) {
             const row = cb.closest('tr');
-
-            if(cb.checked){
-
+            if(cb.checked) {
                 row.classList.add('selected');
-
-            }else{
-
+            } else {
                 row.classList.remove('selected');
-
             }
-
         });
-
     }
 
-
-
-    function sortRows(){
-
-        const rows = Array.from(
-            tableBody.querySelectorAll('tr')
-        );
-
-        rows.sort(function(a,b){
-
-            const aChecked =
-                a.querySelector('.anggota-checkbox').checked;
-
-            const bChecked =
-                b.querySelector('.anggota-checkbox').checked;
-
-            if(aChecked != bChecked){
-
-                return bChecked - aChecked;
-
-            }
-
-            const namaA =
-                a.querySelector('.nama-anggota')
-                .innerText
-                .trim()
-                .toLowerCase();
-
-            const namaB =
-                b.querySelector('.nama-anggota')
-                .innerText
-                .trim()
-                .toLowerCase();
-
-            return namaA.localeCompare(namaB);
-
-        });
-
-        rows.forEach(function(row){
-
-            tableBody.appendChild(row);
-
-        });
-
-    }
-
-
-
-    function refreshUI(){
-
+    function refreshUI() {
         updateCounter();
-
         updateRowColor();
-
-        sortRows();
-
     }
-
-
 
     refreshUI();
 
-
-
-    checkboxes.forEach(function(cb){
-
-        cb.addEventListener('change', function(){
-
+    checkboxes.forEach(function(cb) {
+        cb.addEventListener('change', function() {
             refreshUI();
-
         });
-
     });
 
-
-
-    btnPilihSemua.addEventListener('click', function(){
-
-        checkboxes.forEach(function(cb){
-
-            cb.checked = true;
-
+    if (btnPilihSemua) {
+        btnPilihSemua.addEventListener('click', function() {
+            checkboxes.forEach(function(cb) {
+                cb.checked = true;
+            });
+            refreshUI();
         });
+    }
 
-        refreshUI();
-
-    });
-
-
-
-    btnReset.addEventListener('click', function(){
-
-        checkboxes.forEach(function(cb,index){
-
-            cb.checked = kondisiAwal[index];
-
+    if (btnReset) {
+        btnReset.addEventListener('click', function() {
+            checkboxes.forEach(function(cb, index) {
+                cb.checked = kondisiAwal[index];
+            });
+            refreshUI();
         });
-
-        refreshUI();
-
-    });
-
-
+    }
 
     const rows = document.querySelectorAll('.selectable-row');
-
-    rows.forEach(function(row){
-
-        row.addEventListener('click', function(e){
-
-            if(
-                e.target.tagName === 'INPUT' ||
-                e.target.tagName === 'LABEL'
-            ){
-
-                return;
-
+    rows.forEach(function(row) {
+        row.addEventListener('click', function(e) {
+            if(e.target.tagName === 'INPUT' || e.target.tagName === 'LABEL') return;
+            const checkbox = this.querySelector('.anggota-checkbox');
+            if(checkbox) {
+                checkbox.checked = !checkbox.checked;
+                refreshUI();
             }
-
-            const checkbox =
-                this.querySelector('.anggota-checkbox');
-
-            checkbox.checked = !checkbox.checked;
-
-            refreshUI();
-
         });
-
     });
 
-
-
-    searchInput.addEventListener('keyup', function(){
-
-        const keyword =
-            this.value.toLowerCase();
-
-        document
-            .querySelectorAll('.anggota-row')
-            .forEach(function(row){
-
-                const nama =
-                    row.querySelector('.nama-anggota')
-                    .innerText
-                    .toLowerCase();
-
-                row.style.display =
-                    nama.includes(keyword)
-                    ? ''
-                    : 'none';
-
+    if (searchInput) {
+        searchInput.addEventListener('keyup', function() {
+            const keyword = this.value.toLowerCase();
+            document.querySelectorAll('.anggota-row').forEach(function(row) {
+                const nama = row.querySelector('.nama-anggota') ? row.querySelector('.nama-anggota').innerText.toLowerCase() : '';
+                row.style.display = nama.includes(keyword) ? '' : 'none';
             });
-
-    });
-
+        });
+    }
 });
-
 </script>
 
 @endsection

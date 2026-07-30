@@ -2,557 +2,266 @@
 
 @section('content')
 
+@php
+    $headers = [
+        ['label' => 'No', 'style' => 'width: 50px;', 'class' => 'text-center'],
+        ['label' => 'Nama Peserta', 'style' => 'width: 220px;', 'class' => 'text-start'],
+        ['label' => 'Kelas', 'style' => 'width: 120px;', 'class' => 'text-center'],
+        ['label' => 'Status Kesehatan', 'style' => 'width: 180px;', 'class' => 'text-center'],
+        ['label' => 'Kehadiran', 'style' => 'width: 280px;', 'class' => 'text-center'],
+    ];
+@endphp
+
 <div class="container-fluid">
+    <div class="card shadow-sm border-0 redesigned-card">
 
-    <div class="card shadow-sm border-0">
+        {{-- Page Header --}}
+        <x-shared.page-header
+            title="Absensi Kegiatan"
+            subtitle="{{ $kegiatan->nama_kegiatan }}"
+            icon="bi bi-clipboard-check-fill"
+        >
+            <x-slot:actionSlot>
+                <a href="{{ route('kegiatan.detail', $kegiatan->id) }}" class="btn btn-secondary btn-header">
+                    <i class="bi bi-arrow-left me-1"></i> Kembali
+                </a>
+            </x-slot:actionSlot>
+        </x-shared.page-header>
 
-        {{-- Header --}}
-        <div class="card-header app-header d-flex justify-content-between align-items-center flex-wrap">
-
-            <div>
-
-                <h4 class="mb-1">
-
-                    Absensi Kegiatan
-
-                </h4>
-
-                <small>
-
-                    {{ $kegiatan->nama_kegiatan }}
-
-                </small>
-
-            </div>
-
-            <a href="{{ route('kegiatan.detail',$kegiatan->id) }}"
-                class="btn btn-secondary btn-app">
-
-                    <i class="bi bi-arrow-left"></i>
-
-                    Kembali
-
-            </a>
-
-        </div>
-
-        <div class="card-body">
-
-            @if(session('success'))
-
-                <div class="alert alert-success">
-
-                    {{ session('success') }}
-
-                </div>
-
-            @endif
-
-            <form
-                action="{{ route('kegiatan.absensi.store',$kegiatan->id) }}"
-                method="POST">
-
+        <div class="card-body p-3 p-md-4">
+            <form action="{{ route('kegiatan.absensi.store', $kegiatan->id) }}" method="POST">
                 @csrf
 
-                <div class="row mb-4">
-
-                    <div class="col-md-4">
-
-                        <div class="border rounded p-3">
-
-                            <small class="text-muted">
-
-                                Nama Kegiatan
-
-                            </small>
-
-                            <h6 class="mb-0 mt-1">
-
-                                {{ $kegiatan->nama_kegiatan }}
-
-                            </h6>
-
+                {{-- Summary Header Row --}}
+                <div class="row g-3 mb-4">
+                    <div class="col-12 col-md-4">
+                        <div class="p-3 bg-light rounded border h-100">
+                            <small class="text-muted d-block fw-medium">Nama Kegiatan</small>
+                            <span class="fw-bold text-dark fs-6 d-block mt-1">{{ $kegiatan->nama_kegiatan }}</span>
                         </div>
-
                     </div>
-
-                    <div class="col-md-4">
-
-                        <div class="border rounded p-3">
-
-                            <small class="text-muted">
-
-                                Tanggal
-
-                            </small>
-
-                            <h6 class="mb-0 mt-1">
-
+                    <div class="col-12 col-md-4">
+                        <div class="p-3 bg-light rounded border h-100">
+                            <small class="text-muted d-block fw-medium">Tanggal</small>
+                            <span class="fw-bold text-dark fs-6 d-block mt-1">
                                 {{ \Carbon\Carbon::parse($kegiatan->tanggal_kegiatan)->format('d-m-Y') }}
-
-                            </h6>
-
+                            </span>
                         </div>
-
                     </div>
-
-                    <div class="col-md-4">
-
-                        <div class="border rounded p-3">
-
-                            <small class="text-muted">
-
-                                Total Peserta
-
-                            </small>
-
-                            <h4
-                                class="mb-0 mt-1 text-success"
-                                id="totalPeserta">
-
-                                {{ $kegiatan->peserta->count() }}
-
-                            </h4>
-
-                        </div>
-
+                    <div class="col-12 col-md-4">
+                        <x-shared.stat-card
+                            title="Total Peserta"
+                            :value="$kegiatan->peserta->count()"
+                            icon="bi-people-fill"
+                            color-class="text-success"
+                            border-class="border-success"
+                        />
                     </div>
-
                 </div>
-                <div class="row mb-4">
 
-    <div class="col-md-3">
-
-        <div class="card border-success">
-
-            <div class="card-body text-center">
-
-                <small class="text-muted">
-
-                    Hadir
-
-                </small>
-
-                <h3
-                    class="text-success mb-0"
-                    id="totalHadir">
-
-                    0
-
-                </h3>
-
-            </div>
-
-        </div>
-
-    </div>
-
-    <div class="col-md-3">
-
-        <div class="card border-warning">
-
-            <div class="card-body text-center">
-
-                <small class="text-muted">
-
-                    Izin
-
-                </small>
-
-                <h3
-                    class="text-warning mb-0"
-                    id="totalIzin">
-
-                    0
-
-                </h3>
-
-            </div>
-
-        </div>
-
-    </div>
-
-    <div class="col-md-3">
-
-        <div class="card border-info">
-
-            <div class="card-body text-center">
-
-                <small class="text-muted">
-
-                    Sakit
-
-                </small>
-
-                <h3
-                    class="text-info mb-0"
-                    id="totalSakit">
-
-                    0
-
-                </h3>
-
-            </div>
-
-        </div>
-
-    </div>
-
-    <div class="col-md-3">
-
-        <div class="card border-danger">
-
-            <div class="card-body text-center">
-
-                <small class="text-muted">
-
-                    Alfa
-
-                </small>
-
-                <h3
-                    class="text-danger mb-0"
-                    id="totalAlfa">
-
-                    0
-
-                </h3>
-
-            </div>
-
-        </div>
-
-    </div>
-
-</div>
-
-                <div class="table-responsive">
-
-    <table class="table table-bordered table-hover align-middle">
-
-        <thead class="table-success text-center">
-
-            <tr>
-
-                <th width="60">
-
-                    No
-
-                </th>
-
-                <th>
-
-                    Nama Peserta
-
-                </th>
-
-                <th width="140">
-
-                    Kelas
-
-                </th>
-
-                <th width="170">
-
-                    Status Kesehatan
-
-                </th>
-
-                <th class="text-center">
-
-                    Kehadiran
-
-                </th>
-
-            </tr>
-
-        </thead>
-
-        <tbody>
-
-            @forelse($kegiatan->peserta as $peserta)
-
-            @php
-
-                $absensi = \App\Models\Absensi::where('kegiatan_id',$kegiatan->id)
-                    ->where('anggota_id',$peserta->anggota_id)
-                    ->first();
-
-            @endphp
-
-            <tr>
-
-                <td>
-
-                    {{ $loop->iteration }}
-
-                </td>
-
-                <td>
-
-                    <strong>
-
-                        {{ $peserta->anggota->nama }}
-
-                    </strong>
-
-                </td>
-
-                <td>
-
-                    {{ $peserta->anggota->kelas }}
-
-                </td>
-
-                <td>
-
-                    @if($peserta->status_kelayakan=='Layak')
-
-                        <span class="badge bg-success">
-
-                            Layak
-
-                        </span>
-
-                    @elseif($peserta->status_kelayakan=='Perlu Perhatian')
-
-                        <span class="badge bg-warning text-dark">
-
-                            Perlu Perhatian
-
-                        </span>
-
-                    @else
-
-                        <span class="badge bg-danger">
-
-                            Tidak Disarankan
-
-                        </span>
-
-                    @endif
-
-                </td>
-
-                <td>
-
-                    <div class="d-flex flex-wrap gap-3 justify-content-center">
-
-                        <div class="form-check">
-
-                            <input
-                                class="form-check-input"
-                                type="radio"
-                                name="absensi[{{ $peserta->anggota_id }}]"
-                                value="Hadir"
-
-                                {{ ($absensi->status ?? 'Hadir')=='Hadir' ? 'checked' : '' }}>
-
-                            <label class="form-check-label">
-
-                                Hadir
-
-                            </label>
-
+                {{-- Live Attendance Counter Stat Cards --}}
+                <div class="row g-3 mb-4">
+                    <div class="col-6 col-md-3">
+                        <div class="card shadow-sm border-0 border-start border-4 border-success h-100">
+                            <div class="card-body p-3 text-center">
+                                <small class="text-muted fw-semibold text-uppercase d-block mb-1">Hadir</small>
+                                <h3 class="fw-bold text-success mb-0" id="totalHadir">0</h3>
+                            </div>
                         </div>
-
-                        <div class="form-check">
-
-                            <input
-                                class="form-check-input"
-                                type="radio"
-                                name="absensi[{{ $peserta->anggota_id }}]"
-                                value="Izin"
-
-                                {{ ($absensi->status ?? '')=='Izin' ? 'checked' : '' }}>
-
-                            <label class="form-check-label">
-
-                                Izin
-
-                            </label>
-
-                        </div>
-
-                        <div class="form-check">
-
-                            <input
-                                class="form-check-input"
-                                type="radio"
-                                name="absensi[{{ $peserta->anggota_id }}]"
-                                value="Sakit"
-
-                                {{ ($absensi->status ?? '')=='Sakit' ? 'checked' : '' }}>
-
-                            <label class="form-check-label">
-
-                                Sakit
-
-                            </label>
-
-                        </div>
-
-                        <div class="form-check">
-
-                            <input
-                                class="form-check-input"
-                                type="radio"
-                                name="absensi[{{ $peserta->anggota_id }}]"
-                                value="Alfa"
-
-                                {{ ($absensi->status ?? '')=='Alfa' ? 'checked' : '' }}>
-
-                            <label class="form-check-label">
-
-                                Alfa
-
-                            </label>
-
-                        </div>
-
                     </div>
 
-                </td>
+                    <div class="col-6 col-md-3">
+                        <div class="card shadow-sm border-0 border-start border-4 border-warning h-100">
+                            <div class="card-body p-3 text-center">
+                                <small class="text-muted fw-semibold text-uppercase d-block mb-1">Izin</small>
+                                <h3 class="fw-bold text-warning mb-0" id="totalIzin">0</h3>
+                            </div>
+                        </div>
+                    </div>
 
-            </tr>
+                    <div class="col-6 col-md-3">
+                        <div class="card shadow-sm border-0 border-start border-4 border-info h-100">
+                            <div class="card-body p-3 text-center">
+                                <small class="text-muted fw-semibold text-uppercase d-block mb-1">Sakit</small>
+                                <h3 class="fw-bold text-info mb-0" id="totalSakit">0</h3>
+                            </div>
+                        </div>
+                    </div>
 
-            @empty
+                    <div class="col-6 col-md-3">
+                        <div class="card shadow-sm border-0 border-start border-4 border-danger h-100">
+                            <div class="card-body p-3 text-center">
+                                <small class="text-muted fw-semibold text-uppercase d-block mb-1">Alfa</small>
+                                <h3 class="fw-bold text-danger mb-0" id="totalAlfa">0</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
-            <tr>
+                {{-- Table Component --}}
+                <x-shared.table
+                    :headers="$headers"
+                    min-width="750px"
+                    :fixed="true"
+                >
+                    @forelse($kegiatan->peserta as $peserta)
+                        @php
+                            $absensi = \App\Models\Absensi::where('kegiatan_id', $kegiatan->id)
+                                ->where('anggota_id', $peserta->anggota_id)
+                                ->first();
+                        @endphp
+                        <tr>
+                            <td class="text-center text-muted fw-bold" style="padding: 12px 14px;">
+                                {{ $loop->iteration }}
+                            </td>
+                            <td class="fw-semibold text-dark text-start" style="padding: 12px 14px;">
+                                {{ $peserta->anggota->nama ?? '-' }}
+                            </td>
+                            <td class="text-center text-nowrap" style="padding: 12px 14px;">
+                                {{ $peserta->anggota->kelas ?? '-' }}
+                            </td>
+                            <td class="text-center text-nowrap" style="padding: 12px 14px;">
+                                @if($peserta->status_kelayakan == 'Layak')
+                                    <span class="badge bg-success px-2 py-1">🟢 Layak</span>
+                                @elseif($peserta->status_kelayakan == 'Perlu Perhatian')
+                                    <span class="badge bg-warning text-dark px-2 py-1">🟡 Perlu Perhatian</span>
+                                @else
+                                    <span class="badge bg-danger px-2 py-1">🔴 Tidak Disarankan</span>
+                                @endif
+                            </td>
+                            <td class="text-center" style="padding: 12px 14px;">
+                                <div class="d-flex flex-wrap gap-3 justify-content-center align-items-center">
+                                    <div class="form-check form-check-inline m-0">
+                                        <input
+                                            class="form-check-input"
+                                            type="radio"
+                                            name="absensi[{{ $peserta->anggota_id }}]"
+                                            id="hadir_{{ $peserta->anggota_id }}"
+                                            value="Hadir"
+                                            {{ ($absensi->status ?? 'Hadir') == 'Hadir' ? 'checked' : '' }}
+                                            style="cursor: pointer;"
+                                        >
+                                        <label class="form-check-label text-success fw-semibold" for="hadir_{{ $peserta->anggota_id }}" style="cursor: pointer;">
+                                            Hadir
+                                        </label>
+                                    </div>
 
-                <td colspan="5"
-                    class="text-center py-4 text-muted">
+                                    <div class="form-check form-check-inline m-0">
+                                        <input
+                                            class="form-check-input"
+                                            type="radio"
+                                            name="absensi[{{ $peserta->anggota_id }}]"
+                                            id="izin_{{ $peserta->anggota_id }}"
+                                            value="Izin"
+                                            {{ ($absensi->status ?? '') == 'Izin' ? 'checked' : '' }}
+                                            style="cursor: pointer;"
+                                        >
+                                        <label class="form-check-label text-warning fw-semibold" for="izin_{{ $peserta->anggota_id }}" style="cursor: pointer;">
+                                            Izin
+                                        </label>
+                                    </div>
 
-                    Belum ada peserta kegiatan.
+                                    <div class="form-check form-check-inline m-0">
+                                        <input
+                                            class="form-check-input"
+                                            type="radio"
+                                            name="absensi[{{ $peserta->anggota_id }}]"
+                                            id="sakit_{{ $peserta->anggota_id }}"
+                                            value="Sakit"
+                                            {{ ($absensi->status ?? '') == 'Sakit' ? 'checked' : '' }}
+                                            style="cursor: pointer;"
+                                        >
+                                        <label class="form-check-label text-info fw-semibold" for="sakit_{{ $peserta->anggota_id }}" style="cursor: pointer;">
+                                            Sakit
+                                        </label>
+                                    </div>
 
-                </td>
+                                    <div class="form-check form-check-inline m-0">
+                                        <input
+                                            class="form-check-input"
+                                            type="radio"
+                                            name="absensi[{{ $peserta->anggota_id }}]"
+                                            id="alfa_{{ $peserta->anggota_id }}"
+                                            value="Alfa"
+                                            {{ ($absensi->status ?? '') == 'Alfa' ? 'checked' : '' }}
+                                            style="cursor: pointer;"
+                                        >
+                                        <label class="form-check-label text-danger fw-semibold" for="alfa_{{ $peserta->anggota_id }}" style="cursor: pointer;">
+                                            Alfa
+                                        </label>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-4">
+                                Belum ada peserta terdaftar pada kegiatan ini.
+                            </td>
+                        </tr>
+                    @endforelse
+                </x-shared.table>
 
-            </tr>
+                <hr class="my-4">
 
-            @endforelse
+                {{-- Action Bar --}}
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                    <button type="button" class="btn btn-outline-success quick-status" data-status="Hadir">
+                        <i class="bi bi-check2-all me-1"></i> Tandai Semua Hadir
+                    </button>
 
-        </tbody>
-
-    </table>
-
-</div>
-
-<hr class="my-4">
-
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
-
-    <div class="d-flex flex-wrap gap-2">
-
-        <button
-            type="button"
-            class="btn btn-success btn-app quick-status"
-            data-status="Hadir">
-
-            <i class="bi bi-check2-all"></i>
-
-            Semua Hadir
-
-        </button>
-
-        <button
-        type="submit"
-        class="btn btn-success btn-app">
-
-        <i class="bi bi-floppy-fill"></i>
-
-        Simpan Absensi
-
-    </button>
-
+                    <div class="d-flex gap-2">
+                        <a href="{{ route('kegiatan.detail', $kegiatan->id) }}" class="btn btn-secondary px-4 py-2">
+                            <i class="bi bi-x-circle me-1"></i> Batal
+                        </a>
+                        <button type="submit" class="btn btn-success px-4 py-2">
+                            <i class="bi bi-floppy-fill me-1"></i> Simpan Absensi
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
     </div>
-
-</div>
-
-</form>
-
-</div>
-
-</div>
-
 </div>
 
 <script>
-
 document.addEventListener('DOMContentLoaded', function(){
-
     const buttons = document.querySelectorAll('.quick-status');
 
     function updateSummary(){
+        let hadir = 0, izin = 0, sakit = 0, alfa = 0;
 
-        let hadir = 0;
-        let izin = 0;
-        let sakit = 0;
-        let alfa = 0;
-
-        document.querySelectorAll('input[type=radio]:checked')
-            .forEach(function(radio){
-
-                switch(radio.value){
-
-                    case 'Hadir':
-                        hadir++;
-                        break;
-
-                    case 'Izin':
-                        izin++;
-                        break;
-
-                    case 'Sakit':
-                        sakit++;
-                        break;
-
-                    case 'Alfa':
-                        alfa++;
-                        break;
-
-                }
-
-            });
+        document.querySelectorAll('input[type=radio]:checked').forEach(function(radio){
+            switch(radio.value){
+                case 'Hadir': hadir++; break;
+                case 'Izin': izin++; break;
+                case 'Sakit': sakit++; break;
+                case 'Alfa': alfa++; break;
+            }
+        });
 
         document.getElementById('totalHadir').textContent = hadir;
         document.getElementById('totalIzin').textContent = izin;
         document.getElementById('totalSakit').textContent = sakit;
         document.getElementById('totalAlfa').textContent = alfa;
-
     }
 
     buttons.forEach(function(btn){
-
         btn.addEventListener('click', function(){
-
             const status = this.dataset.status;
-
-            document.querySelectorAll(
-                'input[type=radio][value="'+status+'"]'
-            ).forEach(function(radio){
-
+            document.querySelectorAll('input[type=radio][value="'+status+'"]').forEach(function(radio){
                 radio.checked = true;
-
             });
-
             updateSummary();
-
         });
-
     });
 
-    document.querySelectorAll('input[type=radio]')
-        .forEach(function(radio){
-
-            radio.addEventListener('change', updateSummary);
-
-        });
+    document.querySelectorAll('input[type=radio]').forEach(function(radio){
+        radio.addEventListener('change', updateSummary);
+    });
 
     updateSummary();
-
 });
-
 </script>
 
 @endsection

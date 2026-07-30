@@ -3,237 +3,130 @@
 @section('content')
 
 <div class="container-fluid">
+    <div class="card shadow-sm border-0 redesigned-card">
 
-    <div class="card shadow-sm border-0">
+        {{-- Page Header --}}
+        <x-shared.page-header
+            title="Edit Dokumentasi"
+            subtitle="{{ $dokumentasi->kegiatan->nama_kegiatan }}"
+            icon="bi bi-pencil-square"
+        >
+            <x-slot:actionSlot>
+                <a href="{{ route('kegiatan.dokumentasi.index', $dokumentasi->kegiatan_id) }}" class="btn btn-secondary btn-header">
+                    <i class="bi bi-arrow-left me-1"></i> Kembali
+                </a>
+            </x-slot:actionSlot>
+        </x-shared.page-header>
 
-        {{-- Header --}}
-        <div class="card-header app-header d-flex justify-content-between align-items-center">
-
-            <div>
-
-                <h4 class="mb-1">
-                    Edit Dokumentasi
-                </h4>
-
-                <small>
-                    {{ $dokumentasi->kegiatan->nama_kegiatan }}
-                </small>
-
-            </div>
-
-            <a
-                href="{{ route('kegiatan.dokumentasi.index', $dokumentasi->kegiatan_id) }}"
-                class="btn btn-secondary btn-app">
-
-                <i class="bi bi-arrow-left"></i>
-
-                Kembali
-
-            </a>
-
-        </div>
-
-        <div class="card-body">
-
-            {{-- Error --}}
-            @if ($errors->any())
-
-                <div class="alert alert-danger">
-
-                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
-
-                    <strong>Terjadi Kesalahan!</strong>
-
-                    <ul class="mb-0 mt-2">
-
-                        @foreach ($errors->all() as $error)
-
-                            <li>{{ $error }}</li>
-
-                        @endforeach
-
-                    </ul>
-
-                </div>
-
-            @endif
-
-            <form
-                action="{{ route('kegiatan.dokumentasi.update', $dokumentasi->id) }}"
-                method="POST"
-                enctype="multipart/form-data">
-
+        <div class="card-body p-3 p-md-4">
+            <form action="{{ route('kegiatan.dokumentasi.update', $dokumentasi->id) }}" method="POST" enctype="multipart/form-data">
                 @csrf
                 @method('PUT')
 
-                <div class="row">
-
-                    {{-- Preview --}}
-                    <div class="col-lg-5 mb-4">
-
-                        <div class="card shadow-sm">
-
-                            <div class="card-body text-center">
-
+                <div class="row g-4">
+                    {{-- Image Preview Column --}}
+                    <div class="col-12 col-lg-5">
+                        <div class="card shadow-sm border-0 h-100">
+                            <div class="card-body p-3 text-center d-flex flex-column justify-content-center align-items-center bg-light rounded">
                                 <img
                                     id="previewImage"
                                     src="{{ asset('storage/'.$dokumentasi->file) }}"
-                                    class="img-fluid rounded"
-                                    style="max-height:420px; object-fit:contain;">
-
-                                <div class="mt-3">
-
-                                    <small class="text-muted d-block">
-
-                                        <i class="bi bi-image me-1"></i>
-
-                                        Foto Saat Ini
-
+                                    class="img-fluid rounded shadow-sm mb-3"
+                                    style="max-height: 380px; object-fit: contain;"
+                                    alt="Foto Dokumentasi"
+                                >
+                                <div>
+                                    <small class="text-muted d-block fw-semibold mb-1">
+                                        <i class="bi bi-image me-1"></i>Foto Saat Ini:
                                     </small>
-
-                                    <strong id="namaFile">
-
-                                        {{ $dokumentasi->file }}
-
-                                    </strong>
-
-                                    <br>
-
-                                    <small class="text-muted">
-
-                                        <i class="bi bi-clock-history me-1"></i>
-
-                                        Terakhir diperbarui :
-
-                                        {{ $dokumentasi->updated_at->format('d M Y H:i') }}
-
+                                    <strong id="namaFile" class="text-dark d-block text-break mb-1">{{ $dokumentasi->file }}</strong>
+                                    <small class="text-muted" style="font-size: 11px;">
+                                        <i class="bi bi-clock-history me-1"></i>Terakhir diperbarui: {{ $dokumentasi->updated_at->format('d M Y H:i') }}
                                     </small>
                                 </div>
+                            </div>
+                        </div>
+                    </div>
 
+                    {{-- Form Fields Column --}}
+                    <div class="col-12 col-lg-7">
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <x-shared.input
+                                    name="judul_dokumentasi"
+                                    label="Judul Dokumentasi"
+                                    :value="old('judul_dokumentasi', $dokumentasi->judul_dokumentasi)"
+                                    :required="true"
+                                />
                             </div>
 
+                            <div class="col-12">
+                                <x-shared.input
+                                    type="textarea"
+                                    name="deskripsi"
+                                    label="Deskripsi Dokumentasi"
+                                    :rows="5"
+                                    :value="old('deskripsi', $dokumentasi->deskripsi)"
+                                />
+                            </div>
+
+                            <div class="col-12">
+                                <label for="previewFile" class="form-label fw-semibold text-secondary mb-1">
+                                    <i class="bi bi-upload me-1"></i>Ganti Foto (Opsional)
+                                </label>
+                                <input
+                                    type="file"
+                                    name="file"
+                                    id="previewFile"
+                                    class="form-control @error('file') is-invalid @enderror"
+                                    accept=".jpg,.jpeg,.png"
+                                >
+                                <small class="text-muted d-block mt-1">
+                                    <i class="bi bi-info-circle me-1"></i>Biarkan kosong jika tidak ingin mengganti foto.
+                                </small>
+                                @error('file')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
                         </div>
 
-                    </div>
-
-                    {{-- Form --}}
-                    <div class="col-lg-7">
-
-                        <div class="mb-3">
-
-                            <label class="form-label">
-
-                                Judul Dokumentasi
-
-                            </label>
-
-                            <input
-                                type="text"
-                                name="judul_dokumentasi"
-                                class="form-control"
-                                value="{{ old('judul_dokumentasi', $dokumentasi->judul_dokumentasi) }}"
-                                required>
-
-                        </div>
-
-                        <div class="mb-3">
-
-                            <label class="form-label">
-
-                                Deskripsi
-
-                            </label>
-
-                            <textarea
-                                name="deskripsi"
-                                rows="6"
-                                class="form-control">{{ old('deskripsi', $dokumentasi->deskripsi) }}</textarea>
-
-                        </div>
-
-                        <div class="mb-4">
-
-                            <label class="form-label">
-
-                                <i class="bi bi-upload me-1"></i>
-
-                                Ganti Foto (Opsional)
-
-                            </label>
-
-                            <input
-                                type="file"
-                                name="file"
-                                id="previewFile"
-                                class="form-control"
-                                accept=".jpg,.jpeg,.png">
-
-                            <small class="text-muted">
-
-                                <i class="bi bi-info-circle me-1"></i>
-
-                                Kosongkan apabila tidak ingin mengganti foto.
-
-                            </small>
-
-                        </div>
-
-                        <div class="d-flex gap-2">
-
-                            <button
-                                type="submit"
-                                class="btn btn-success btn-app">
-
-                                <i class="bi bi-check-circle-fill"></i>
-
-                                Simpan Perubahan
-
+                        <div class="d-flex justify-content-end gap-2 mt-4">
+                            <a href="{{ route('kegiatan.dokumentasi.index', $dokumentasi->kegiatan_id) }}" class="btn btn-secondary px-4 py-2">
+                                <i class="bi bi-x-circle me-1"></i> Batal
+                            </a>
+                            <button type="submit" class="btn btn-success px-4 py-2">
+                                <i class="bi bi-check-circle-fill me-1"></i> Simpan Perubahan
                             </button>
-
                         </div>
-
                     </div>
-
                 </div>
-
             </form>
-
         </div>
 
     </div>
-
 </div>
 
 <script>
-
 document.addEventListener('DOMContentLoaded', function () {
-
     const input = document.getElementById('previewFile');
     const preview = document.getElementById('previewImage');
     const namaFile = document.getElementById('namaFile');
 
-    input.addEventListener('change', function () {
+    if (input) {
+        input.addEventListener('change', function () {
+            if (!this.files.length) return;
+            const file = this.files[0];
+            const reader = new FileReader();
 
-        if (!this.files.length) return;
+            reader.onload = function (e) {
+                preview.src = e.target.result;
+            };
 
-        const file = this.files[0];
-
-        const reader = new FileReader();
-
-        reader.onload = function (e) {
-
-            preview.src = e.target.result;
-
-        };
-
-        reader.readAsDataURL(file);
-
-        namaFile.innerHTML = file.name;
-
-    });
-
+            reader.readAsDataURL(file);
+            namaFile.textContent = file.name;
+        });
+    }
 });
-
 </script>
 
 @endsection
