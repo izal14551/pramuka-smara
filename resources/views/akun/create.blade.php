@@ -3,188 +3,143 @@
 @section('content')
 
 <div class="container-fluid">
+    <div class="card shadow-sm border-0 redesigned-card">
 
-    <div class="card shadow-sm border-0">
+        {{-- Page Header --}}
+        <x-shared.page-header
+            title="Tambah Akun"
+            subtitle="Tambahkan akun pengguna sistem Ambalan Pramuka Soegarda - Lanjar"
+            icon="bi bi-person-plus-fill"
+        >
+            <x-slot:actionSlot>
+                <a href="{{ route('kelola-akun.index') }}" class="btn btn-secondary btn-header">
+                    <i class="bi bi-arrow-left me-1"></i> Kembali
+                </a>
+            </x-slot:actionSlot>
+        </x-shared.page-header>
 
-        <div class="card-header app-header d-flex justify-content-between align-items-center">
-
-    <div>
-
-        <h4 class="mb-0">
-
-            Tambah Akun
-
-        </h4>
-
-        <small>
-
-            Tambahkan akun pengguna sistem
-
-        </small>
-
-    </div>
-
-</div>
-
-        <div class="card-body">
-
-            @if ($errors->any())
-                <div class="alert alert-danger">
-                    <ul class="mb-0">
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endif
-
-            <form action="{{ route('kelola-akun.store') }}"
-                    method="POST"
-                    autocomplete="off">
+        <div class="card-body p-3 p-md-4">
+            <form action="{{ route('kelola-akun.store') }}" method="POST" autocomplete="off">
                 @csrf
 
-                    <div class="mb-3">
-                        <label class="form-label">Nama Pengguna</label>
-
-                        <input
-                            type="text"
+                <div class="row g-3">
+                    {{-- Nama Pengguna --}}
+                    <div class="col-12 col-md-6">
+                        <x-shared.input
                             name="name"
-                            class="form-control"
-                            value="{{ old('name', $kelola_akun->name ?? '') }}"
+                            label="Nama Pengguna / Jabatan"
                             placeholder="Contoh: Pradana Putra"
-                            required>
+                            :value="old('name')"
+                            :required="true"
+                        />
                     </div>
-                <div class="mb-3">
-                    <label class="form-label">
-                        Email
-                    </label>
 
-                    <input
-                        type="email"
-                        name="email"
-                        class="form-control"
-                        placeholder="contoh@email.com"
-                        value="{{ old('email') }}"
-                        autocomplete="off"
-                        required>
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label">
-                        Role
-                    </label>
-
-                    <select name="role" class="form-select" required>
-                        <option value="">-- Pilih Role --</option>
-
-                        <option value="Pradana" {{ old('role') == 'Pradana' ? 'selected' : '' }}>
-                            Pradana
-                        </option>
-
-                        <option value="Kerani" {{ old('role') == 'Kerani' ? 'selected' : '' }}>
-                            Kerani
-                        </option>
-
-                        <option value="Pengurus" {{ old('role') == 'Pengurus' ? 'selected' : '' }}>
-                            Pengurus
-                        </option>
-
-                        <option value="Pembina" {{ old('role') == 'Pembina' ? 'selected' : '' }}>
-                            Pembina
-                        </option>
-
-                        <option value="Pelatih" {{ old('role') == 'Pelatih' ? 'selected' : '' }}>
-                            Pelatih
-                        </option>
-                    </select>
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label">
-                        Password
-                    </label>
-
-                    <div class="input-group">
-                        <input
-                            type="password"
-                            name="password"
-                            id="password"
-                            class="form-control"
-                            placeholder="Masukkan password"
-                            autocomplete="new-password"
-                            required>
-
-                        <button type="button"
-                                class="btn btn-outline-secondary"
-                                onclick="togglePassword('password', this)">
-                            👁
-                        </button>
+                    {{-- Email --}}
+                    <div class="col-12 col-md-6">
+                        <x-shared.input
+                            type="email"
+                            name="email"
+                            label="Alamat Email"
+                            placeholder="contoh@email.com"
+                            :value="old('email')"
+                            :required="true"
+                        />
                     </div>
-                </div>
 
-                <div class="mb-3">
-                    <label class="form-label">
-                        Konfirmasi Password
-                    </label>
+                    {{-- Role --}}
+                    <div class="col-12 col-md-6">
+                        <label for="role" class="form-label fw-semibold text-secondary">
+                            Role / Hak Akses <span class="text-danger">*</span>
+                        </label>
+                        <select name="role" id="role" class="form-select @error('role') is-invalid @enderror" required>
+                            <option value="">-- Pilih Role --</option>
+                            @foreach(['Pradana', 'Kerani', 'Pengurus', 'Pembina', 'Pelatih'] as $r)
+                                <option value="{{ $r }}" {{ old('role') == $r ? 'selected' : '' }}>
+                                    {{ $r }}
+                                </option>
+                            @endforeach
+                        </select>
+                        @error('role')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
 
-                    <div class="input-group">
-                        <input
-                            type="password"
-                            name="password_confirmation"
-                            id="password_confirmation"
-                            class="form-control"
-                            placeholder="Ulangi password"
-                            autocomplete="new-password"
-                            required>
+                    {{-- Dummy col spacing for desktop alignment --}}
+                    <div class="col-12 col-md-6 d-none d-md-block"></div>
 
-                        <button type="button"
-                                class="btn btn-outline-secondary"
-                                onclick="togglePassword('password_confirmation', this)">
-                            👁
-                        </button>
+                    {{-- Password --}}
+                    <div class="col-12 col-md-6">
+                        <label for="password" class="form-label fw-semibold text-secondary">
+                            Password <span class="text-danger">*</span>
+                        </label>
+                        <div class="input-group">
+                            <input
+                                type="password"
+                                name="password"
+                                id="password"
+                                class="form-control @error('password') is-invalid @enderror"
+                                placeholder="Masukkan password (min. 6 karakter)"
+                                autocomplete="new-password"
+                                required
+                            >
+                            <button type="button" class="btn btn-outline-secondary" onclick="togglePassword('password', this)">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                            @error('password')
+                                <div class="invalid-feedback d-block">{{ $message }}</div>
+                            @enderror
+                        </div>
+                    </div>
+
+                    {{-- Konfirmasi Password --}}
+                    <div class="col-12 col-md-6">
+                        <label for="password_confirmation" class="form-label fw-semibold text-secondary">
+                            Konfirmasi Password <span class="text-danger">*</span>
+                        </label>
+                        <div class="input-group">
+                            <input
+                                type="password"
+                                name="password_confirmation"
+                                id="password_confirmation"
+                                class="form-control"
+                                placeholder="Ulangi password"
+                                autocomplete="new-password"
+                                required
+                            >
+                            <button type="button" class="btn btn-outline-secondary" onclick="togglePassword('password_confirmation', this)">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
                     </div>
                 </div>
 
                 <div class="d-flex justify-content-end gap-2 mt-4">
-                    <button
-                        type="submit"
-                        class="btn btn-success btn-header">
-
-                        <i class="bi bi-floppy-fill"></i>
-
-                        Simpan
-
-                    </button>
-
-                    <a href="{{ route('kelola-akun.index') }}"
-                        class="btn btn-secondary btn-header">
-
-                            <i class="bi bi-arrow-left"></i>
-
-                            Kembali
-
+                    <a href="{{ route('kelola-akun.index') }}" class="btn btn-secondary px-4 py-2">
+                        <i class="bi bi-x-circle me-1"></i> Batal
                     </a>
+                    <button type="submit" class="btn btn-success px-4 py-2">
+                        <i class="bi bi-floppy-fill me-1"></i> Simpan Akun
+                    </button>
                 </div>
-
             </form>
-
         </div>
-
     </div>
-
 </div>
 
 <script>
-function togglePassword(inputId, button)
-{
-    let input = document.getElementById(inputId);
-
+function togglePassword(inputId, button) {
+    const input = document.getElementById(inputId);
+    const icon = button.querySelector('i');
     if (input.type === "password") {
         input.type = "text";
-        button.innerHTML = "🙈";
+        if (icon) {
+            icon.className = 'bi bi-eye-slash';
+        }
     } else {
         input.type = "password";
-        button.innerHTML = "👁";
+        if (icon) {
+            icon.className = 'bi bi-eye';
+        }
     }
 }
 </script>
