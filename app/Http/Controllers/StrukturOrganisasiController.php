@@ -141,7 +141,8 @@ class StrukturOrganisasiController extends Controller
             ->orderBy('id', 'asc')
             ->get();
 
-        $pdf = Pdf::loadView('pdf.struktur-organisasi', compact('struktur', 'tahun'));
+        $pdf = Pdf::loadView('pdf.struktur-organisasi', compact('struktur', 'tahun'))
+            ->setPaper('A4', 'landscape');
 
         DocumentStorageService::saveGeneratedDocument(
             'Struktur Organisasi '.$tahun,

@@ -828,6 +828,7 @@ Mengetahui,
 style="
 width:100%;
 border:none;
+page-break-inside: avoid !important;
 ">
 
 <tr style="border:none;">

@@ -207,7 +207,7 @@ class KesehatanController extends Controller
         $pdf = Pdf::loadView(
             'pdf.kesehatan',
             compact('kesehatan','tahun')
-        );
+        )->setPaper('A4', 'landscape');
 
         DocumentStorageService::saveGeneratedDocument(
             'Riwayat Kesehatan '.$tahun,

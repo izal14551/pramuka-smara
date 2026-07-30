@@ -22,21 +22,22 @@ class AnggotaController extends Controller
     {
         $search = $request->search;
 
-        $data = Anggota::when($search,function($query,$search){
-            $query->where(function($q) use($search){
-                $q->where('nama','like',"%{$search}%")
-                  ->orWhere('nis','like',"%{$search}%")
-                  ->orWhere('kelas','like',"%{$search}%")
-                  ->orWhere('angkatan','like',"%{$search}%");
+        $data = Anggota::when($search, function ($query, $search) {
+            $query->where(function ($q) use ($search) {
+                $q->where('nama', 'like', "%{$search}%")
+                    ->orWhere('nis', 'like', "%{$search}%")
+                    ->orWhere('kelas', 'like', "%{$search}%")
+                    ->orWhere('angkatan', 'like', "%{$search}%");
             });
         })->latest()->paginate(10);
 
-        return view('anggota.index',compact('data','search'));
+        return view('anggota.index', compact('data', 'search'));
     }
 
     public function create()
     {
         $this->checkAdmin();
+
         return view('anggota.create');
     }
 
@@ -58,8 +59,8 @@ class AnggotaController extends Controller
     {
         $this->checkAdmin();
 
-        return view('anggota.edit',[
-            'anggota'=>$anggotum
+        return view('anggota.edit', [
+            'anggota' => $anggotum,
         ]);
     }
 
@@ -74,7 +75,7 @@ class AnggotaController extends Controller
         $this->generatePdf(false);
 
         return redirect()->route('anggota.index')
-            ->with('success','Data anggota berhasil diperbarui.');
+            ->with('success', 'Data anggota berhasil diperbarui.');
     }
 
     public function destroy(Anggota $anggotum)
@@ -86,7 +87,7 @@ class AnggotaController extends Controller
         $this->generatePdf(false);
 
         return redirect()->route('anggota.index')
-            ->with('success','Data anggota berhasil dihapus.');
+            ->with('success', 'Data anggota berhasil dihapus.');
     }
 
     public function generatePdf($redirect = true)
@@ -98,10 +99,11 @@ class AnggotaController extends Controller
         $pdf = Pdf::loadView(
             'pdf.anggota',
             compact('anggota')
-        )->setOption([
-            'isRemoteEnabled' => true,
-            'isHtml5ParserEnabled' => true,
-        ]);
+        )->setPaper('A4', 'landscape')
+            ->setOption([
+                'isRemoteEnabled' => true,
+                'isHtml5ParserEnabled' => true,
+            ]);
 
         $filename = DocumentStorageService::generateFilename(
             'Data_Anggota'
@@ -117,10 +119,10 @@ class AnggotaController extends Controller
             auth()->id()
         );
 
-        if($redirect){
+        if ($redirect) {
             return redirect()
                 ->route('dokumen.index')
-                ->with('success','PDF Data Anggota berhasil diperbarui dan diarsipkan.');
+                ->with('success', 'PDF Data Anggota berhasil diperbarui dan diarsipkan.');
         }
 
         return true;
@@ -129,14 +131,14 @@ class AnggotaController extends Controller
     private function validateData(Request $request): array
     {
         return $request->validate([
-            'nama'=>'required',
-            'nis'=>'nullable',
-            'kelas'=>'nullable',
-            'angkatan'=>'nullable',
-            'jenis_kelamin'=>'required',
-            'alamat'=>'nullable',
-            'no_hp'=>'nullable',
-            'status'=>'required|in:Aktif,Alumni,Purna,Nonaktif',
+            'nama' => 'required',
+            'nis' => 'nullable',
+            'kelas' => 'nullable',
+            'angkatan' => 'nullable',
+            'jenis_kelamin' => 'required',
+            'alamat' => 'nullable',
+            'no_hp' => 'nullable',
+            'status' => 'required|in:Aktif,Alumni,Purna,Nonaktif',
         ]);
     }
 }

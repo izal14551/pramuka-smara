@@ -68,6 +68,19 @@
 .app-header {
     background: linear-gradient(135deg, var(--dark), var(--primary));
     color: white;
+    text-align: left !important;
+}
+
+.app-header .header-brand-box {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    text-align: left !important;
+}
+
+.app-header .header-title-text {
+    text-align: left !important;
 }
 
 .app-header h3,
@@ -76,10 +89,12 @@
     color: white;
     margin: 0;
     font-weight: 700;
+    text-align: left !important;
 }
 
 .app-header small {
     color: rgba(255, 255, 255, 0.85);
+    text-align: left !important;
 }
 
 .card-body {
