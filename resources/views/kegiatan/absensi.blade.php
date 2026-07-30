@@ -62,7 +62,7 @@
                 {{-- Live Attendance Counter Stat Cards --}}
                 <div class="row g-3 mb-4">
                     <div class="col-6 col-md-3">
-                        <div class="card shadow-sm border-0 border-start border-4 border-success h-100">
+                        <div class="card shadow-sm border-top-0 border-end-0 border-bottom-0 border-start border-4 border-success h-100">
                             <div class="card-body p-3 text-center">
                                 <small class="text-muted fw-semibold text-uppercase d-block mb-1">Hadir</small>
                                 <h3 class="fw-bold text-success mb-0" id="totalHadir">0</h3>
@@ -71,7 +71,7 @@
                     </div>
 
                     <div class="col-6 col-md-3">
-                        <div class="card shadow-sm border-0 border-start border-4 border-warning h-100">
+                        <div class="card shadow-sm border-top-0 border-end-0 border-bottom-0 border-start border-4 border-warning h-100">
                             <div class="card-body p-3 text-center">
                                 <small class="text-muted fw-semibold text-uppercase d-block mb-1">Izin</small>
                                 <h3 class="fw-bold text-warning mb-0" id="totalIzin">0</h3>
@@ -80,7 +80,7 @@
                     </div>
 
                     <div class="col-6 col-md-3">
-                        <div class="card shadow-sm border-0 border-start border-4 border-info h-100">
+                        <div class="card shadow-sm border-top-0 border-end-0 border-bottom-0 border-start border-4 border-info h-100">
                             <div class="card-body p-3 text-center">
                                 <small class="text-muted fw-semibold text-uppercase d-block mb-1">Sakit</small>
                                 <h3 class="fw-bold text-info mb-0" id="totalSakit">0</h3>
@@ -89,7 +89,7 @@
                     </div>
 
                     <div class="col-6 col-md-3">
-                        <div class="card shadow-sm border-0 border-start border-4 border-danger h-100">
+                        <div class="card shadow-sm border-top-0 border-end-0 border-bottom-0 border-start border-4 border-danger h-100">
                             <div class="card-body p-3 text-center">
                                 <small class="text-muted fw-semibold text-uppercase d-block mb-1">Alfa</small>
                                 <h3 class="fw-bold text-danger mb-0" id="totalAlfa">0</h3>

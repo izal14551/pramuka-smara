@@ -50,7 +50,7 @@
                         />
                     </div>
                     <div class="col-12 col-md-4">
-                        <div class="card shadow-sm border-0 border-start border-4 border-success h-100">
+                        <div class="card shadow-sm border-top-0 border-end-0 border-bottom-0 border-start border-4 border-success h-100">
                             <div class="card-body p-3 d-flex align-items-center justify-content-between">
                                 <div>
                                     <small class="text-muted text-uppercase fw-semibold d-block">Peserta Dipilih</small>
