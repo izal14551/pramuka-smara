@@ -36,7 +36,7 @@
         <div class="card-body p-3 p-md-4">
 
             {{-- Warning Global Alert Banner --}}
-            @if($kegiatan->peserta->where('status_kelayakan', 'Tidak Disarankan')->count() > 0)
+            @if($pesertaList->getCollection()->where('status_kelayakan', 'Tidak Disarankan')->count() > 0)
                 <x-shared.alert-banner type="danger" title="Peringatan Kelayakan Peserta" icon="bi-exclamation-triangle-fill" class="mb-4">
                     Terdapat peserta dengan status <strong>Tidak Disarankan</strong> karena memiliki risiko kesehatan tinggi. Harap perhatikan kesehatan fisik peserta tersebut selama kegiatan berlangsung.
                 </x-shared.alert-banner>
@@ -45,13 +45,14 @@
             {{-- Table Component --}}
             <x-shared.table
                 :headers="$headers"
+                :pagination="$pesertaList"
                 min-width="700px"
                 :fixed="true"
             >
-                @forelse($kegiatan->peserta as $peserta)
+                @forelse($pesertaList as $peserta)
                     <tr>
                         <td class="text-center text-muted fw-bold" style="padding: 12px 14px;">
-                            {{ $loop->iteration }}
+                            {{ $pesertaList->firstItem() + $loop->index }}
                         </td>
                         <td class="fw-semibold text-dark text-start" style="padding: 12px 14px;">
                             {{ $peserta->anggota->nama ?? '-' }}
@@ -64,11 +65,11 @@
                         </td>
                         <td class="text-center text-nowrap" style="padding: 12px 14px;">
                             @if($peserta->status_kelayakan == 'Layak')
-                                <span class="badge bg-success px-2 py-1">🟢 Layak</span>
+                                <span class="badge bg-success px-2 py-2 text-center" style="min-width: 145px;">Layak</span>
                             @elseif($peserta->status_kelayakan == 'Perlu Perhatian')
-                                <span class="badge bg-warning text-dark px-2 py-1">🟡 Perlu Perhatian</span>
+                                <span class="badge bg-warning text-dark px-2 py-2 text-center" style="min-width: 145px;">Perlu Perhatian</span>
                             @else
-                                <span class="badge bg-danger px-2 py-1 me-1">🔴 Tidak Disarankan</span>
+                                <span class="badge bg-danger px-2 py-2 text-center me-1" style="min-width: 145px;">Tidak Disarankan</span>
                                 <div class="mt-1">
                                     <small class="text-danger fw-semibold" style="font-size: 11px;">
                                         <i class="bi bi-exclamation-circle-fill me-1"></i>Risiko kesehatan tinggi

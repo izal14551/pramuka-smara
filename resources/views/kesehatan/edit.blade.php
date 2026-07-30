@@ -60,9 +60,9 @@
                             <option value="otomatis" {{ old('status_mode', 'otomatis') == 'otomatis' ? 'selected' : '' }}>
                                 Otomatis (Rekomendasi Sistem)
                             </option>
-                            <option value="Layak" {{ old('status_mode') == 'Layak' ? 'selected' : '' }}>🟢 Layak</option>
-                            <option value="Perlu Perhatian" {{ old('status_mode') == 'Perlu Perhatian' ? 'selected' : '' }}>🟡 Perlu Perhatian</option>
-                            <option value="Tidak Disarankan" {{ old('status_mode') == 'Tidak Disarankan' ? 'selected' : '' }}>🔴 Tidak Disarankan</option>
+                            <option value="Layak" {{ old('status_mode') == 'Layak' ? 'selected' : '' }}>Layak</option>
+                            <option value="Perlu Perhatian" {{ old('status_mode') == 'Perlu Perhatian' ? 'selected' : '' }}>Perlu Perhatian</option>
+                            <option value="Tidak Disarankan" {{ old('status_mode') == 'Tidak Disarankan' ? 'selected' : '' }}>Tidak Disarankan</option>
                         </select>
                         <small class="text-muted d-block mt-1">
                             Pilih <strong>Otomatis</strong> agar sistem mengkalkulasi ulang status berdasarkan data kesehatan terbaru.
@@ -110,9 +110,9 @@
                 {{-- Alert Info Assessment --}}
                 <x-shared.alert-banner type="info" title="Panduan Penilaian Status Otomatis oleh Sistem" icon="bi-info-circle-fill" class="mt-4">
                     <ul class="mb-0 ps-3 mt-1" style="font-size: 13px;">
-                        <li>Tidak ada riwayat penyakit/alergi/kondisi khusus → <strong>Layak (🟢)</strong></li>
-                        <li>Terdapat 1–2 kondisi kesehatan → <strong>Perlu Perhatian (🟡)</strong></li>
-                        <li>Terdapat 3 atau lebih kondisi kesehatan → <strong>Tidak Disarankan (🔴)</strong></li>
+                        <li>Tidak ada riwayat penyakit/alergi/kondisi khusus → <strong>Layak</strong></li>
+                        <li>Terdapat 1–2 kondisi kesehatan → <strong>Perlu Perhatian</strong></li>
+                        <li>Terdapat 3 atau lebih kondisi kesehatan → <strong>Tidak Disarankan</strong></li>
                         <li>Admin dapat menentukan opsi status secara manual apabila diperlukan penyesuaian lapangan.</li>
                     </ul>
                 </x-shared.alert-banner>

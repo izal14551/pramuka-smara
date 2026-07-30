@@ -108,17 +108,20 @@
 
                 {{-- Alert Info Status --}}
                 <x-shared.alert-banner type="info" title="Panduan Kelayakan Kesehatan Peserta" icon="bi-heart-pulse-fill" class="mb-3">
-                    <div class="row g-2 mt-1">
-                        <div class="col-12 col-md-4">
-                            <span class="badge bg-success me-1">🟢 Layak</span> Aman mengikuti seluruh rangkaian kegiatan.
-                        </div>
-                        <div class="col-12 col-md-4">
-                            <span class="badge bg-warning text-dark me-1">🟡 Perlu Perhatian</span> Membutuhkan pengawasan ekstra fisik.
-                        </div>
-                        <div class="col-12 col-md-4">
-                            <span class="badge bg-danger me-1">🔴 Tidak Disarankan</span> Sebaiknya dibebaskan dari kegiatan fisik berat.
-                        </div>
-                    </div>
+                    <ul class="list-unstyled mb-0 mt-2 d-flex flex-column gap-2">
+                        <li class="d-flex align-items-center flex-wrap gap-2">
+                            <span class="badge bg-success px-2 py-2 text-center" style="min-width: 145px;">Layak</span>
+                            <span>Aman mengikuti seluruh rangkaian kegiatan.</span>
+                        </li>
+                        <li class="d-flex align-items-center flex-wrap gap-2">
+                            <span class="badge bg-warning text-dark px-2 py-2 text-center" style="min-width: 145px;">Perlu Perhatian</span>
+                            <span>Membutuhkan pengawasan ekstra fisik.</span>
+                        </li>
+                        <li class="d-flex align-items-center flex-wrap gap-2">
+                            <span class="badge bg-danger px-2 py-2 text-center" style="min-width: 145px;">Tidak Disarankan</span>
+                            <span>Sebaiknya dibebaskan dari kegiatan fisik berat.</span>
+                        </li>
+                    </ul>
                 </x-shared.alert-banner>
 
                 {{-- Table Peserta --}}
@@ -144,12 +147,14 @@
                             <td class="text-center text-nowrap" style="padding: 12px 14px;">
                                 @if($a->kesehatan)
                                     @if($a->kesehatan->status_kelayakan == 'Layak')
-                                        <span class="badge bg-success px-2 py-1">🟢 Layak</span>
+                                        <span class="badge bg-success px-2 py-2 text-center" style="min-width: 145px;">Layak</span>
+                                    @elseif($a->kesehatan->status_kelayakan == 'Perlu Perhatian')
+                                        <span class="badge bg-warning text-dark px-2 py-2 text-center" style="min-width: 145px;">Perlu Perhatian</span>
                                     @else
-                                        <span class="badge bg-warning text-dark px-2 py-1">🟡 Perlu Perhatian</span>
+                                        <span class="badge bg-danger px-2 py-2 text-center" style="min-width: 145px;">Tidak Disarankan</span>
                                     @endif
                                 @else
-                                    <span class="badge bg-secondary px-2 py-1">Belum Ada Data</span>
+                                    <span class="badge bg-secondary px-2 py-2 text-center" style="min-width: 145px;">Belum Ada Data</span>
                                 @endif
                             </td>
                             <td class="text-center" style="padding: 12px 14px;">

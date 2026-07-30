@@ -122,11 +122,11 @@
                             </td>
                             <td class="text-center text-nowrap" style="padding: 12px 14px;">
                                 @if($peserta->status_kelayakan == 'Layak')
-                                    <span class="badge bg-success px-2 py-1">🟢 Layak</span>
+                                    <span class="badge bg-success px-2 py-2 text-center" style="min-width: 145px;">Layak</span>
                                 @elseif($peserta->status_kelayakan == 'Perlu Perhatian')
-                                    <span class="badge bg-warning text-dark px-2 py-1">🟡 Perlu Perhatian</span>
+                                    <span class="badge bg-warning text-dark px-2 py-2 text-center" style="min-width: 145px;">Perlu Perhatian</span>
                                 @else
-                                    <span class="badge bg-danger px-2 py-1">🔴 Tidak Disarankan</span>
+                                    <span class="badge bg-danger px-2 py-2 text-center" style="min-width: 145px;">Tidak Disarankan</span>
                                 @endif
                             </td>
                             <td class="text-center" style="padding: 12px 14px;">

@@ -5,15 +5,15 @@ namespace App\Http\Controllers;
 use App\Models\Anggota;
 use App\Models\Kegiatan;
 use App\Models\PesertaKegiatan;
+use App\Services\DocumentStorageService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
-use App\Services\DocumentStorageService;
 
 class KegiatanController extends Controller
 {
     private function checkAdmin()
     {
-        abort_unless(auth()->check() && auth()->user()->isAdmin(),403,'Anda tidak memiliki hak akses.');
+        abort_unless(auth()->check() && auth()->user()->isAdmin(), 403, 'Anda tidak memiliki hak akses.');
     }
 
     private function refreshPdf(): void
@@ -24,23 +24,25 @@ class KegiatanController extends Controller
     private function validateKegiatan(Request $request): array
     {
         return $request->validate([
-            'nama_kegiatan'     => 'required',
-            'tanggal_kegiatan'  => 'required',
-            'status'            => 'nullable',
+            'nama_kegiatan' => 'required',
+            'tanggal_kegiatan' => 'required',
+            'status' => 'nullable',
         ]);
     }
 
     public function index()
     {
         $data = Kegiatan::with('peserta')->latest()->paginate(10);
-        return view('kegiatan.index',compact('data'));
+
+        return view('kegiatan.index', compact('data'));
     }
 
     public function create()
     {
         $this->checkAdmin();
-        $anggota=Anggota::with('kesehatan')->get();
-        return view('kegiatan.create',compact('anggota'));
+        $anggota = Anggota::with('kesehatan')->get();
+
+        return view('kegiatan.create', compact('anggota'));
     }
 
     public function generatePdf($redirect = true)
@@ -59,7 +61,7 @@ class KegiatanController extends Controller
         )->setPaper('A4', 'landscape');
 
         DocumentStorageService::saveGeneratedDocument(
-            'Data Kegiatan ' . $tahun,
+            'Data Kegiatan '.$tahun,
             DocumentStorageService::CATEGORY_DATA_KEGIATAN,
             'Data kegiatan otomatis',
             DocumentStorageService::DATA_KEGIATAN,
@@ -83,7 +85,7 @@ class KegiatanController extends Controller
 
         $this->validateKegiatan($request);
 
-        $kegiatan=Kegiatan::create($request->only(
+        $kegiatan = Kegiatan::create($request->only(
             'nama_kegiatan',
             'tanggal_kegiatan',
             'lokasi',
@@ -92,15 +94,15 @@ class KegiatanController extends Controller
             'deskripsi'
         ));
 
-        if($request->anggota_id){
-            foreach($request->anggota_id as $anggotaId){
-                $anggota=Anggota::with('kesehatan')->find($anggotaId);
+        if ($request->anggota_id) {
+            foreach ($request->anggota_id as $anggotaId) {
+                $anggota = Anggota::with('kesehatan')->find($anggotaId);
 
                 PesertaKegiatan::create([
-                    'kegiatan_id'=>$kegiatan->id,
-                    'anggota_id'=>$anggotaId,
-                    'status_kelayakan'=>$anggota->kesehatan->status_kelayakan ?? 'Layak',
-                    'deskripsi'=>$request->deskripsi,
+                    'kegiatan_id' => $kegiatan->id,
+                    'anggota_id' => $anggotaId,
+                    'status_kelayakan' => $anggota->kesehatan->status_kelayakan ?? 'Layak',
+                    'deskripsi' => $request->deskripsi,
                 ]);
             }
         }
@@ -108,16 +110,17 @@ class KegiatanController extends Controller
         $this->refreshPdf();
 
         return redirect()->route('kegiatan.index')
-            ->with('success','Kegiatan berhasil ditambahkan.');
+            ->with('success', 'Kegiatan berhasil ditambahkan.');
     }
 
     public function edit(Kegiatan $kegiatan)
     {
         $this->checkAdmin();
-        return view('kegiatan.edit',compact('kegiatan'));
+
+        return view('kegiatan.edit', compact('kegiatan'));
     }
 
-    public function update(Request $request,Kegiatan $kegiatan)
+    public function update(Request $request, Kegiatan $kegiatan)
     {
         $this->checkAdmin();
 
@@ -135,26 +138,30 @@ class KegiatanController extends Controller
         $this->refreshPdf();
 
         return redirect()->route('kegiatan.index')
-            ->with('success','Kegiatan berhasil diperbarui.');
+            ->with('success', 'Kegiatan berhasil diperbarui.');
     }
 
     public function destroy(Kegiatan $kegiatan)
     {
         $this->checkAdmin();
 
-        PesertaKegiatan::where('kegiatan_id',$kegiatan->id)->delete();
+        PesertaKegiatan::where('kegiatan_id', $kegiatan->id)->delete();
         $kegiatan->delete();
 
         $this->refreshPdf();
 
         return redirect()->route('kegiatan.index')
-            ->with('success','Kegiatan berhasil dihapus.');
+            ->with('success', 'Kegiatan berhasil dihapus.');
     }
 
     public function peserta($id)
     {
-        $kegiatan=Kegiatan::with('peserta.anggota.kesehatan')->findOrFail($id);
-        return view('kegiatan.peserta',compact('kegiatan'));
+        $kegiatan = Kegiatan::findOrFail($id);
+        $pesertaList = PesertaKegiatan::with('anggota.kesehatan')
+            ->where('kegiatan_id', $id)
+            ->paginate(10);
+
+        return view('kegiatan.peserta', compact('kegiatan', 'pesertaList'));
     }
 
     public function editPeserta($id)
@@ -198,13 +205,14 @@ class KegiatanController extends Controller
                 }
 
                 $kegiatan->peserta()->create([
-                    'anggota_id'        => $anggotaId,
-                    'status_kelayakan'  => $statusKelayakan,
+                    'anggota_id' => $anggotaId,
+                    'status_kelayakan' => $statusKelayakan,
                 ]);
             }
         }
 
         $this->refreshPdf();
+
         return redirect()
             ->route('kegiatan.detail', $kegiatan->id)
             ->with('success', 'Peserta kegiatan berhasil diperbarui.');
@@ -212,32 +220,33 @@ class KegiatanController extends Controller
 
     public function detail($id)
     {
-        $kegiatan=Kegiatan::with(['peserta.anggota','dokumentasi','absensi'])->findOrFail($id);
-        return view('kegiatan.detail',compact('kegiatan'));
+        $kegiatan = Kegiatan::with(['peserta.anggota', 'dokumentasi', 'absensi'])->findOrFail($id);
+
+        return view('kegiatan.detail', compact('kegiatan'));
     }
 
-    public function generatePdfAuto($redirect=true)
+    public function generatePdfAuto($redirect = true)
     {
         $this->checkAdmin();
 
-        $tahun=date('Y');
-        $kegiatan=Kegiatan::with('peserta')->get();
+        $tahun = date('Y');
+        $kegiatan = Kegiatan::with('peserta')->get();
 
-        $pdf=Pdf::loadView('pdf.kegiatan',compact('kegiatan','tahun'));
+        $pdf = Pdf::loadView('pdf.kegiatan', compact('kegiatan', 'tahun'));
 
         DocumentStorageService::saveGeneratedDocument(
-        'Data Kegiatan ' . $tahun,
-        DocumentStorageService::CATEGORY_DATA_KEGIATAN,
-        'Data kegiatan otomatis',
-        DocumentStorageService::DATA_KEGIATAN,
-        DocumentStorageService::generateFilename('Data_Kegiatan'),
-        $pdf->output(),
-        auth()->id()
-    );
+            'Data Kegiatan '.$tahun,
+            DocumentStorageService::CATEGORY_DATA_KEGIATAN,
+            'Data kegiatan otomatis',
+            DocumentStorageService::DATA_KEGIATAN,
+            DocumentStorageService::generateFilename('Data_Kegiatan'),
+            $pdf->output(),
+            auth()->id()
+        );
 
-        if($redirect){
+        if ($redirect) {
             return redirect()->route('dokumen.index')
-                ->with('success','PDF Data Kegiatan berhasil diperbarui.');
+                ->with('success', 'PDF Data Kegiatan berhasil diperbarui.');
         }
 
         return true;
@@ -248,91 +257,90 @@ class KegiatanController extends Controller
         $this->checkAdmin();
         $start = microtime(true);
         $kegiatan = Kegiatan::select(
-        'id',
-        'nama_kegiatan',
-        'tanggal_kegiatan',
-        'lokasi',
-        'status',
-        'deskripsi'
-    )
-    
-    ->with([
+            'id',
+            'nama_kegiatan',
+            'tanggal_kegiatan',
+            'lokasi',
+            'status',
+            'deskripsi'
+        )
+            ->with([
 
-        'peserta' => function ($q) {
-            $q->select(
-                'id',
-                'kegiatan_id',
-                'anggota_id',
-                'status_kelayakan'
-            );
-        },
+                    'peserta' => function ($q) {
+                        $q->select(
+                            'id',
+                            'kegiatan_id',
+                            'anggota_id',
+                            'status_kelayakan'
+                        );
+                    },
 
-        'peserta.anggota:id,nama,kelas',
+                    'peserta.anggota:id,nama,kelas',
 
-        'peserta.anggota.kesehatan:id,anggota_id,status_kelayakan',
+                    'peserta.anggota.kesehatan:id,anggota_id,status_kelayakan',
 
-        'absensi' => function ($q) {
-            $q->select(
-                'id',
-                'kegiatan_id',
-                'anggota_id',
-                'status_kehadiran'
-            );
-        },
+                    'absensi' => function ($q) {
+                        $q->select(
+                            'id',
+                            'kegiatan_id',
+                            'anggota_id',
+                            'status_kehadiran'
+                        );
+                    },
 
-        'absensi.anggota:id,nama,kelas',
+                    'absensi.anggota:id,nama,kelas',
 
-        'dokumentasi' => function ($q) {
-            $q->select(
-                'id',
-                'kegiatan_id',
-                'judul_dokumentasi',
-                'deskripsi',
-                'file'
-            )
-            ->latest()
-            ->limit(6);
-        }
+                    'dokumentasi' => function ($q) {
+                        $q->select(
+                            'id',
+                            'kegiatan_id',
+                            'judul_dokumentasi',
+                            'deskripsi',
+                            'file'
+                        )
+                            ->latest()
+                            ->limit(6);
+                    },
 
-    ])
-    ->findOrFail($id);
-    logger('QUERY : '.round(microtime(true)-$start,2).' detik');
+                ])
+            ->findOrFail($id);
+        logger('QUERY : '.round(microtime(true) - $start, 2).' detik');
 
         $tahun = date('Y');
 
-$pdf = Pdf::loadView(
-    'pdf.laporan-kegiatan',
-    compact('kegiatan','tahun')
-);
+        $pdf = Pdf::loadView(
+            'pdf.laporan-kegiatan',
+            compact('kegiatan', 'tahun')
+        );
 
-logger('LOAD VIEW : '.round(microtime(true)-$start,2).' detik');
+        logger('LOAD VIEW : '.round(microtime(true) - $start, 2).' detik');
 
-/*
-|--------------------------------------------------------------------------
-| RENDER PDF
-|--------------------------------------------------------------------------
-*/
+        /*
+        |--------------------------------------------------------------------------
+        | RENDER PDF
+        |--------------------------------------------------------------------------
+        */
 
-$output = $pdf->output();
+        $output = $pdf->output();
 
-logger('RENDER PDF : '.round(microtime(true)-$start,2).' detik');
+        logger('RENDER PDF : '.round(microtime(true) - $start, 2).' detik');
 
-/*
-|--------------------------------------------------------------------------
-| SIMPAN DOKUMEN
-|--------------------------------------------------------------------------
-*/
+        /*
+        |--------------------------------------------------------------------------
+        | SIMPAN DOKUMEN
+        |--------------------------------------------------------------------------
+        */
 
-DocumentStorageService::saveGeneratedDocument(
-    'Laporan '.$kegiatan->nama_kegiatan,
-    DocumentStorageService::CATEGORY_LAPORAN_KEGIATAN,
-    'Laporan lengkap kegiatan otomatis',
-    DocumentStorageService::LAPORAN_KEGIATAN,
-    'Laporan_Kegiatan_'.$kegiatan->id.'_'.$tahun.'.pdf',
-    $output,
-    auth()->id()
-);
-logger('SELESAI : '.round(microtime(true)-$start,2).' detik');
+        DocumentStorageService::saveGeneratedDocument(
+            'Laporan '.$kegiatan->nama_kegiatan,
+            DocumentStorageService::CATEGORY_LAPORAN_KEGIATAN,
+            'Laporan lengkap kegiatan otomatis',
+            DocumentStorageService::LAPORAN_KEGIATAN,
+            'Laporan_Kegiatan_'.$kegiatan->id.'_'.$tahun.'.pdf',
+            $output,
+            auth()->id()
+        );
+        logger('SELESAI : '.round(microtime(true) - $start, 2).' detik');
 
         return redirect()->route('dokumen.index')
             ->with('success','Laporan kegiatan berhasil dibuat.');

@@ -127,11 +127,11 @@
                                 <td class="text-start" style="padding: 12px 14px;">
                                     @if($item->kesehatan)
                                         @if($item->kesehatan->status_kelayakan == 'Layak')
-                                            <span class="badge bg-success me-1">Layak</span>
+                                            <span class="badge bg-success px-2 py-2 text-center" style="min-width: 145px;">Layak</span>
                                         @elseif($item->kesehatan->status_kelayakan == 'Perlu Perhatian')
-                                            <span class="badge bg-warning text-dark me-1">Perlu Perhatian</span>
+                                            <span class="badge bg-warning text-dark px-2 py-2 text-center" style="min-width: 145px;">Perlu Perhatian</span>
                                         @else
-                                            <span class="badge bg-danger me-1">Tidak Disarankan</span>
+                                            <span class="badge bg-danger px-2 py-2 text-center" style="min-width: 145px;">Tidak Disarankan</span>
                                         @endif
 
                                         @if(!empty($item->kesehatan->riwayat_penyakit))
@@ -140,7 +140,7 @@
                                             </small>
                                         @endif
                                     @else
-                                        <span class="badge bg-secondary">Belum Ada Data</span>
+                                        <span class="badge bg-secondary px-2 py-2 text-center" style="min-width: 145px;">Belum Ada Data</span>
                                     @endif
                                 </td>
                             </tr>
