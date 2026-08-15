@@ -42,48 +42,164 @@
         });
     </script>
 
+    @if(session('restore_report'))
+        @php
+            $report = session('restore_report');
+            $itemList = [];
+            
+            if (!empty($report['recovered']['anggota'])) {
+                foreach ($report['recovered']['anggota'] as $name) {
+                    $itemList[] = ['name' => $name, 'category' => 'Anggota', 'badge' => 'bg-primary', 'icon' => 'bi-people-fill'];
+                }
+            }
+            if (!empty($report['recovered']['dokumen'])) {
+                foreach ($report['recovered']['dokumen'] as $name) {
+                    $itemList[] = ['name' => $name, 'category' => 'Dokumen Arsip', 'badge' => 'bg-success', 'icon' => 'bi-folder-fill'];
+                }
+            }
+            if (!empty($report['recovered']['kegiatan'])) {
+                foreach ($report['recovered']['kegiatan'] as $name) {
+                    $itemList[] = ['name' => $name, 'category' => 'Kegiatan', 'badge' => 'bg-info text-dark', 'icon' => 'bi-calendar-event-fill'];
+                }
+            }
+            if (!empty($report['recovered']['user'])) {
+                foreach ($report['recovered']['user'] as $name) {
+                    $itemList[] = ['name' => $name, 'category' => 'Akun User', 'badge' => 'bg-secondary', 'icon' => 'bi-person-gear'];
+                }
+            }
+            if (!empty($report['recovered']['kesehatan'])) {
+                foreach ($report['recovered']['kesehatan'] as $name) {
+                    $itemList[] = ['name' => $name, 'category' => 'Kesehatan', 'badge' => 'bg-danger', 'icon' => 'bi-heart-pulse-fill'];
+                }
+            }
+            if (!empty($report['recovered']['struktur'])) {
+                foreach ($report['recovered']['struktur'] as $name) {
+                    $itemList[] = ['name' => $name, 'category' => 'Struktur', 'badge' => 'bg-warning text-dark', 'icon' => 'bi-diagram-3-fill'];
+                }
+            }
+        @endphp
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Pemulihan Data (Restore) Berhasil!',
+                    width: '650px',
+                    confirmButtonText: '<i class="bi bi-check-circle-fill me-1"></i> Selesai & Tutup',
+                    confirmButtonColor: '#1b4332',
+                    html: `
+                        <div class="p-1">
+                            @if(count($itemList) > 0)
+                                <p class="mb-3 text-muted text-start small">Tabel berikut menampilkan data terhapus yang <strong>berhasil dipulihkan (recovered)</strong> ke dalam sistem:</p>
+                                
+                                <div class="table-responsive rounded-3 shadow-sm border mb-3" style="max-height: 320px; overflow-y: auto; overflow-x: auto; -webkit-overflow-scrolling: touch;">
+                                    <table class="table table-striped table-hover table-bordered align-middle mb-0 text-start" style="font-size: 0.85rem; width: 100%;">
+                                        <thead class="table-success text-center sticky-top">
+                                            <tr>
+                                                <th style="width: 45px; padding: 8px 10px;">No</th>
+                                                <th style="padding: 8px 10px;">Nama / Detail Data Dipulihkan</th>
+                                                <th style="width: 140px; padding: 8px 10px;">Kategori Data</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach($itemList as $index => $item)
+                                            <tr>
+                                                <td class="text-center fw-bold text-muted" style="padding: 8px 10px;">{{ $index + 1 }}</td>
+                                                <td class="fw-semibold text-dark text-break" style="padding: 8px 10px;">{{ $item['name'] }}</td>
+                                                <td class="text-center" style="padding: 8px 10px;">
+                                                    <span class="badge {{ $item['badge'] }} small"><i class="bi {{ $item['icon'] }} me-1"></i>{{ $item['category'] }}</span>
+                                                </td>
+                                            </tr>
+                                            @endforeach
+                                        </tbody>
+                                    </table>
+                                </div>
+                            @else
+                                <div class="alert alert-success border-0 text-start p-3 mb-3">
+                                    <i class="bi bi-check-circle-fill me-2 fs-5 text-success"></i>
+                                    <strong>Status Database Utuh:</strong> Seluruh data di dalam database sudah dalam kondisi aktif dan utuh (tidak ada data terhapus yang baru dipulihkan).
+                                </div>
+                            @endif
+
+                            <div class="alert alert-info border-0 p-2 small mb-0 text-start">
+                                <i class="bi bi-shield-check me-1"></i> <strong>Auto-Snapshot Cadangan:</strong> File <code>{{ $report['snapshot'] ?? '-' }}</code> telah otomatis dibuat di server sebelum restore.
+                            </div>
+                        </div>
+                    `
+                });
+            });
+        </script>
+    @endif
+
+    @if(session('restore_single'))
+        @php $single = session('restore_single'); @endphp
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Pemulihan Data Berhasil!',
+                    html: `
+                        <div class="p-2">
+                            <p class="mb-2 text-muted">Data berikut telah berhasil dikembalikan dari Tong Sampah ke sistem:</p>
+                            <div class="p-3 bg-light border rounded text-success fw-bold fs-6">
+                                {{ $single['detail'] }}
+                            </div>
+                        </div>
+                    `,
+                    confirmButtonText: 'Selesai',
+                    confirmButtonColor: '#1b4332'
+                });
+            });
+        </script>
+    @endif
+
     @if(session('success'))
         <script>
-            Swal.fire({
-                toast: true,
-                position: 'top-end',
-                icon: 'success',
-                title: '{{ session('success') }}',
-                showConfirmButton: false,
-                timer: 2500,
-                timerProgressBar: true,
-                animation: true,
-                background: '#ffffff',
-                color: '#1b4332',
-                customClass: { popup: 'animated fadeInDown' }
+            document.addEventListener('DOMContentLoaded', function () {
+                Swal.fire({
+                    toast: true,
+                    position: 'top-end',
+                    icon: 'success',
+                    title: '{{ session('success') }}',
+                    showConfirmButton: false,
+                    timer: 3500,
+                    timerProgressBar: true,
+                    animation: true,
+                    background: '#ffffff',
+                    color: '#1b4332',
+                    customClass: { popup: 'animated fadeInDown' }
+                });
             });
         </script>
     @endif
 
     @if(session('error'))
         <script>
-            Swal.fire({
-                toast: true,
-                position: 'top-end',
-                icon: 'error',
-                title: '{{ session('error') }}',
-                showConfirmButton: false,
-                timer: 3000,
-                timerProgressBar: true
+            document.addEventListener('DOMContentLoaded', function () {
+                Swal.fire({
+                    toast: true,
+                    position: 'top-end',
+                    icon: 'error',
+                    title: '{{ session('error') }}',
+                    showConfirmButton: false,
+                    timer: 4000,
+                    timerProgressBar: true
+                });
             });
         </script>
     @endif
 
     @if(session('warning'))
         <script>
-            Swal.fire({
-                toast: true,
-                position: 'top-end',
-                icon: 'warning',
-                title: '{{ session('warning') }}',
-                showConfirmButton: false,
-                timer: 3000,
-                timerProgressBar: true
+            document.addEventListener('DOMContentLoaded', function () {
+                Swal.fire({
+                    toast: true,
+                    position: 'top-end',
+                    icon: 'warning',
+                    title: '{{ session('warning') }}',
+                    showConfirmButton: false,
+                    timer: 4000,
+                    timerProgressBar: true
+                });
             });
         </script>
     @endif
@@ -164,6 +280,14 @@
 
                         <a href="{{ route('periode.index') }}" class="{{ request()->routeIs('periode.*') ? 'active' : '' }}">
                             <i class="bi bi-calendar2-check"></i> Manajemen Kepengurusan
+                        </a>
+
+                        <a href="{{ route('backup.index') }}" class="{{ request()->routeIs('backup.*') ? 'active' : '' }}">
+                            <i class="bi bi-database-fill-gear"></i> Backup & Recovery
+                        </a>
+
+                        <a href="{{ route('trash.index') }}" class="{{ request()->routeIs('trash.*') ? 'active' : '' }}">
+                            <i class="bi bi-trash3-fill"></i> Keranjang Sampah
                         </a>
                     @endif
                 @endauth

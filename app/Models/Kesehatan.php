@@ -3,9 +3,12 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Kesehatan extends Model
 {
+    use SoftDeletes;
+
     protected $fillable = [
 
         'anggota_id',
@@ -24,6 +27,6 @@ class Kesehatan extends Model
 
     public function anggota()
     {
-        return $this->belongsTo(Anggota::class);
+        return $this->belongsTo(Anggota::class)->withTrashed();
     }
 }

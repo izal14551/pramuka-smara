@@ -6,7 +6,7 @@
     'hover' => true,
     'bordered' => true,
     'nowrap' => false,
-    'fixed' => true,
+    'fixed' => false,
 ])
 
 @php
@@ -17,10 +17,12 @@
     if ($nowrap) $tableClasses .= ' text-nowrap';
     
     $tableStyle = "min-width: {$minWidth};";
-    if ($fixed) $tableStyle .= " table-layout: fixed; width: 100%;";
+    if ($fixed) {
+        $tableStyle .= " table-layout: fixed; width: 100%;";
+    }
 @endphp
 
-<div class="table-responsive rounded-3 shadow-sm border mb-0">
+<div class="table-responsive rounded-3 shadow-sm border mb-0" style="overflow-x: auto; -webkit-overflow-scrolling: touch;">
     <table {{ $attributes->merge(['class' => $tableClasses]) }} style="{{ $tableStyle }}">
         @if(count($headers) > 0)
             <colgroup>
@@ -37,8 +39,9 @@
                         @php
                             $label = is_array($header) ? ($header['label'] ?? '') : $header;
                             $class = is_array($header) ? ($header['class'] ?? '') : '';
+                            $style = is_array($header) ? ($header['style'] ?? '') : '';
                         @endphp
-                        <th class="{{ $class }}" style="padding: 12px 14px;">
+                        <th class="{{ $class }}" style="padding: 12px 14px; {{ $style }}">
                             {{ $label }}
                         </th>
                     @endforeach

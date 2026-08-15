@@ -3,9 +3,12 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Anggota extends Model
 {
+    use SoftDeletes;
+
     protected $fillable = [
         'nama',
         'nis',
@@ -19,16 +22,16 @@ class Anggota extends Model
 
     public function kesehatan()
     {
-        return $this->hasOne(Kesehatan::class);
+        return $this->hasOne(Kesehatan::class)->withTrashed();
     }
 
     public function pesertaKegiatan()
     {
-        return $this->hasMany(PesertaKegiatan::class);
+        return $this->hasMany(PesertaKegiatan::class)->withTrashed();
     }
 
     public function struktur()
     {
-        return $this->hasOne(StrukturOrganisasi::class);
+        return $this->hasOne(StrukturOrganisasi::class)->withTrashed();
     }
 }

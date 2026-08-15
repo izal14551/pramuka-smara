@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AbsensiKegiatanController;
 use App\Http\Controllers\AnggotaController;
+use App\Http\Controllers\BackupController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DokumenController;
 use App\Http\Controllers\DokumentasiKegiatanController;
@@ -10,6 +11,7 @@ use App\Http\Controllers\KesehatanController;
 use App\Http\Controllers\PeriodeController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\StrukturOrganisasiController;
+use App\Http\Controllers\TrashController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -34,7 +36,7 @@ Route::middleware(['auth'])->group(function () {
 
     /*
     |--------------------------------------------------------------------------
-    | KELOLA AKUN USER (CRUD)
+    | KELOLA AKUN USER (CRUD) & BACKUP RECOVERY & TRASH BIN
     |--------------------------------------------------------------------------
     */
 
@@ -45,15 +47,21 @@ Route::middleware(['auth'])->group(function () {
             UserController::class
         );
 
-    });
+        // BACKUP & RECOVERY
+        Route::get('/backup', [BackupController::class, 'index'])->name('backup.index');
+        Route::post('/backup/database', [BackupController::class, 'createDatabase'])->name('backup.database');
+        Route::post('/backup/full', [BackupController::class, 'createFull'])->name('backup.full');
+        Route::get('/backup/download/{filename}', [BackupController::class, 'download'])->name('backup.download');
+        Route::post('/backup/restore', [BackupController::class, 'restore'])->name('backup.restore');
+        Route::delete('/backup/{filename}', [BackupController::class, 'delete'])->name('backup.delete');
 
-    /*
-|--------------------------------------------------------------------------
-| MANAJEMEN KEPENGURUSAN
-|--------------------------------------------------------------------------
-*/
-
-    Route::middleware('role:admin')->group(function () {
+        // TONG SAMPAH (TRASH BIN)
+        Route::get('/trash', [TrashController::class, 'index'])->name('trash.index');
+        Route::get('/dokumen/trash', function () {
+            return redirect()->route('trash.index', ['tab' => 'dokumen']);
+        })->name('dokumen.trash');
+        Route::post('/trash/{type}/{id}/restore', [TrashController::class, 'restore'])->name('trash.restore');
+        Route::delete('/trash/{type}/{id}/force-delete', [TrashController::class, 'forceDelete'])->name('trash.forceDelete');
 
         Route::get(
             '/periode',

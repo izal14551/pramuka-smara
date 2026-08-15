@@ -3,9 +3,12 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class DokumentasiKegiatan extends Model
 {
+    use SoftDeletes;
+
     protected $fillable = [
 
         'kegiatan_id',
@@ -22,6 +25,6 @@ class DokumentasiKegiatan extends Model
 
     public function kegiatan()
     {
-        return $this->belongsTo(Kegiatan::class);
+        return $this->belongsTo(Kegiatan::class)->withTrashed();
     }
 }

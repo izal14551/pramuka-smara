@@ -3,9 +3,12 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Dokumen extends Model
 {
+    use SoftDeletes;
+
     protected $fillable = [
 
         'judul_dokumen',
@@ -27,4 +30,9 @@ class Dokumen extends Model
         'retensi_sampai' => 'date',
 
     ];
+
+    public function user()
+    {
+        return $this->belongsTo(User::class)->withTrashed();
+    }
 }

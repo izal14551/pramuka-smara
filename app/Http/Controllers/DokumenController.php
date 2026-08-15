@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Dokumen;
 use App\Services\DocumentStorageService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class DokumenController extends Controller
 {
@@ -15,6 +16,13 @@ class DokumenController extends Controller
 
     public function index()
     {
+        // Auto-sync: Soft-delete orphaned database records whose physical files are missing from storage disk
+        Dokumen::whereNotNull('file')->get()->each(function ($doc) {
+            if ($doc->file && ! Storage::disk('public')->exists($doc->file)) {
+                $doc->delete();
+            }
+        });
+
         $data = Dokumen::orderBy('kategori')
             ->orderByDesc('created_at')
             ->get()
@@ -27,22 +35,23 @@ class DokumenController extends Controller
     {
         $kategori = urldecode($kategori);
 
+        // Auto-sync: Soft-delete orphaned database records in this category whose physical files are missing
+        Dokumen::where('kategori', $kategori)->whereNotNull('file')->get()->each(function ($doc) {
+            if ($doc->file && ! Storage::disk('public')->exists($doc->file)) {
+                $doc->delete();
+            }
+        });
+
         $dokumen = Dokumen::where('kategori', $kategori)
-
             ->when($request->search, function ($query) use ($request) {
-
                 $query->where(
                     'judul_dokumen',
                     'like',
                     '%'.$request->search.'%'
                 );
-
             })
-
             ->latest()
-
             ->paginate(10)
-
             ->withQueryString();
 
         /*

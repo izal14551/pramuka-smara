@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Dokumen;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 
 class DocumentStorageService
@@ -97,9 +98,10 @@ class DocumentStorageService
 
     public static function download(string $path)
     {
-        abort_unless(Storage::disk('public')->exists($path), 404, 'File tidak ditemukan.');
+        $fullPath = storage_path('app/public/'.$path);
+        abort_unless(File::exists($fullPath), 404, 'File tidak ditemukan.');
 
-        return Storage::disk('public')->download($path, basename($path));
+        return response()->download($fullPath, basename($path));
     }
 
     public static function url(?string $path): string
@@ -116,7 +118,7 @@ class DocumentStorageService
 
     public static function deleteDocument(Dokumen $dokumen): void
     {
-        self::deleteFile($dokumen->file);
+        // Soft delete the document record, physical file will be kept for potential restore
         $dokumen->delete();
     }
 

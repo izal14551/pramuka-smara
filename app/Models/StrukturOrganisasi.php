@@ -3,9 +3,12 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class StrukturOrganisasi extends Model
 {
+    use SoftDeletes;
+
     protected $table = 'struktur_organisasis';
 
     protected $fillable = [
@@ -22,7 +25,7 @@ class StrukturOrganisasi extends Model
 
     public function anggota()
     {
-        return $this->belongsTo(Anggota::class);
+        return $this->belongsTo(Anggota::class)->withTrashed();
     }
 
     /*
