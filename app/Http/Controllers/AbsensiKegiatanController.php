@@ -15,7 +15,7 @@ class AbsensiKegiatanController extends Controller
     {
         $kegiatan = Kegiatan::with([
             'peserta.anggota',
-            'peserta.anggota.kesehatan'
+            'peserta.anggota.kesehatan',
         ])->findOrFail($id);
 
         return view(
@@ -39,7 +39,7 @@ class AbsensiKegiatanController extends Controller
 
                     [
                         'kegiatan_id' => $kegiatan->id,
-                        'anggota_id'  => $anggotaId,
+                        'anggota_id' => $anggotaId,
                     ],
 
                     [

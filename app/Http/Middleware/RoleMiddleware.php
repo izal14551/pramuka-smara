@@ -13,7 +13,7 @@ class RoleMiddleware
      */
     public function handle(Request $request, Closure $next, ...$roles): Response
     {
-        if (!auth()->check()) {
+        if (! auth()->check()) {
             abort(403, 'Silakan login terlebih dahulu.');
         }
 
@@ -27,7 +27,7 @@ class RoleMiddleware
 
         if (in_array('admin', $roles)) {
 
-            if (!$user->isAdmin()) {
+            if (! $user->isAdmin()) {
                 abort(403, 'Anda tidak memiliki hak akses.');
             }
 
@@ -42,7 +42,7 @@ class RoleMiddleware
 
         if (in_array('pengurus', $roles)) {
 
-            if (!$user->isPengurus()) {
+            if (! $user->isPengurus()) {
                 abort(403, 'Anda tidak memiliki hak akses.');
             }
 
@@ -57,7 +57,7 @@ class RoleMiddleware
 
         $roles = array_map('strtolower', $roles);
 
-        if (!in_array(strtolower($user->role), $roles)) {
+        if (! in_array(strtolower($user->role), $roles)) {
             abort(403, 'Anda tidak memiliki hak akses.');
         }
 

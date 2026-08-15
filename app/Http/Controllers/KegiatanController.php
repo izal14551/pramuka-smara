@@ -266,43 +266,43 @@ class KegiatanController extends Controller
         )
             ->with([
 
-                    'peserta' => function ($q) {
-                        $q->select(
-                            'id',
-                            'kegiatan_id',
-                            'anggota_id',
-                            'status_kelayakan'
-                        );
-                    },
+                'peserta' => function ($q) {
+                    $q->select(
+                        'id',
+                        'kegiatan_id',
+                        'anggota_id',
+                        'status_kelayakan'
+                    );
+                },
 
-                    'peserta.anggota:id,nama,kelas',
+                'peserta.anggota:id,nama,kelas',
 
-                    'peserta.anggota.kesehatan:id,anggota_id,status_kelayakan',
+                'peserta.anggota.kesehatan:id,anggota_id,status_kelayakan',
 
-                    'absensi' => function ($q) {
-                        $q->select(
-                            'id',
-                            'kegiatan_id',
-                            'anggota_id',
-                            'status_kehadiran'
-                        );
-                    },
+                'absensi' => function ($q) {
+                    $q->select(
+                        'id',
+                        'kegiatan_id',
+                        'anggota_id',
+                        'status_kehadiran'
+                    );
+                },
 
-                    'absensi.anggota:id,nama,kelas',
+                'absensi.anggota:id,nama,kelas',
 
-                    'dokumentasi' => function ($q) {
-                        $q->select(
-                            'id',
-                            'kegiatan_id',
-                            'judul_dokumentasi',
-                            'deskripsi',
-                            'file'
-                        )
-                            ->latest()
-                            ->limit(6);
-                    },
+                'dokumentasi' => function ($q) {
+                    $q->select(
+                        'id',
+                        'kegiatan_id',
+                        'judul_dokumentasi',
+                        'deskripsi',
+                        'file'
+                    )
+                        ->latest()
+                        ->limit(6);
+                },
 
-                ])
+            ])
             ->findOrFail($id);
         logger('QUERY : '.round(microtime(true) - $start, 2).' detik');
 
@@ -343,6 +343,6 @@ class KegiatanController extends Controller
         logger('SELESAI : '.round(microtime(true) - $start, 2).' detik');
 
         return redirect()->route('dokumen.index')
-            ->with('success','Laporan kegiatan berhasil dibuat.');
+            ->with('success', 'Laporan kegiatan berhasil dibuat.');
     }
 }

@@ -26,7 +26,7 @@ return new class extends Migration
 
             $table->enum('status_kelayakan', [
                 'Layak',
-                'Perlu Perhatian'
+                'Perlu Perhatian',
             ])->default('Layak');
 
             $table->timestamps();

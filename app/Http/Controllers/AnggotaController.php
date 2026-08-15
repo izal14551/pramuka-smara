@@ -29,7 +29,9 @@ class AnggotaController extends Controller
                     ->orWhere('kelas', 'like', "%{$search}%")
                     ->orWhere('angkatan', 'like', "%{$search}%");
             });
-        })->latest()->paginate(10);
+        })
+            ->orderBy('nama', 'asc')
+            ->paginate(10);
 
         return view('anggota.index', compact('data', 'search'));
     }
@@ -94,7 +96,7 @@ class AnggotaController extends Controller
     {
         $this->checkAdmin();
 
-        $anggota = Anggota::all();
+        $anggota = Anggota::orderBy('nama', 'asc')->get();
 
         $pdf = Pdf::loadView(
             'pdf.anggota',

@@ -11,8 +11,8 @@ return new class extends Migration
         Schema::table('dokumens', function (Blueprint $table) {
 
             $table->date('retensi_sampai')
-                  ->nullable()
-                  ->after('created_at');
+                ->nullable()
+                ->after('created_at');
 
         });
     }

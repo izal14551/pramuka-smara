@@ -1,18 +1,17 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-
-use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\AbsensiKegiatanController;
 use App\Http\Controllers\AnggotaController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DokumenController;
+use App\Http\Controllers\DokumentasiKegiatanController;
 use App\Http\Controllers\KegiatanController;
 use App\Http\Controllers\KesehatanController;
-use App\Http\Controllers\DokumentasiKegiatanController;
-use App\Http\Controllers\AbsensiKegiatanController;
+use App\Http\Controllers\PeriodeController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\StrukturOrganisasiController;
 use App\Http\Controllers\UserController;
-use App\Http\Controllers\PeriodeController;
+use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
 
@@ -33,7 +32,6 @@ Route::middleware(['auth'])->group(function () {
         [DashboardController::class, 'index']
     )->name('dashboard');
 
-    
     /*
     |--------------------------------------------------------------------------
     | KELOLA AKUN USER (CRUD)
@@ -55,19 +53,19 @@ Route::middleware(['auth'])->group(function () {
 |--------------------------------------------------------------------------
 */
 
-Route::middleware('role:admin')->group(function () {
+    Route::middleware('role:admin')->group(function () {
 
-    Route::get(
-        '/periode',
-        [PeriodeController::class, 'index']
-    )->name('periode.index');
+        Route::get(
+            '/periode',
+            [PeriodeController::class, 'index']
+        )->name('periode.index');
 
-    Route::post(
-        '/periode/selesaikan',
-        [PeriodeController::class, 'selesaikan']
-    )->name('periode.selesaikan');
+        Route::post(
+            '/periode/selesaikan',
+            [PeriodeController::class, 'selesaikan']
+        )->name('periode.selesaikan');
 
-});
+    });
     /*
     |--------------------------------------------------------------------------
     | PROFILE
@@ -111,19 +109,19 @@ Route::middleware('role:admin')->group(function () {
     |--------------------------------------------------------------------------
     */
     Route::get('/dokumen/expired', [DokumenController::class, 'expired'])
-    ->name('dokumen.expired');
-    
+        ->name('dokumen.expired');
+
     Route::get('/dokumen/view/{dokuman}', [DokumenController::class, 'lihat'])
-    ->name('dokumen.view');
-    
+        ->name('dokumen.view');
+
     Route::get(
         '/dokumen/{dokuman}/download',
         [DokumenController::class, 'download']
     )->name('dokumen.download');
-    
+
     Route::get(
-    '/dokumen/kategori/{kategori}',
-    [DokumenController::class, 'showKategori']
+        '/dokumen/kategori/{kategori}',
+        [DokumenController::class, 'showKategori']
     )->name('dokumen.kategori');
 
     Route::resource(
@@ -131,52 +129,51 @@ Route::middleware('role:admin')->group(function () {
         DokumenController::class
     );
 
-/*
-|--------------------------------------------------------------------------
-| KEGIATAN
-|--------------------------------------------------------------------------
-*/
+    /*
+    |--------------------------------------------------------------------------
+    | KEGIATAN
+    |--------------------------------------------------------------------------
+    */
 
-Route::get(
-    '/kegiatan/{id}/detail',
-    [KegiatanController::class, 'detail']
-)->name('kegiatan.detail');
+    Route::get(
+        '/kegiatan/{id}/detail',
+        [KegiatanController::class, 'detail']
+    )->name('kegiatan.detail');
 
-Route::get(
-    '/kegiatan/{id}/generate-laporan',
-    [KegiatanController::class, 'generateLaporan']
-)->name('kegiatan.generate.laporan');
+    Route::get(
+        '/kegiatan/{id}/generate-laporan',
+        [KegiatanController::class, 'generateLaporan']
+    )->name('kegiatan.generate.laporan');
 
-Route::get(
-    '/kegiatan/{id}/peserta',
-    [KegiatanController::class, 'peserta']
-)->name('kegiatan.peserta');
+    Route::get(
+        '/kegiatan/{id}/peserta',
+        [KegiatanController::class, 'peserta']
+    )->name('kegiatan.peserta');
 
-Route::get(
-    '/kegiatan/{kegiatan}/edit-peserta',
-    [KegiatanController::class, 'editPeserta']
-)->name('kegiatan.edit-peserta');
+    Route::get(
+        '/kegiatan/{kegiatan}/edit-peserta',
+        [KegiatanController::class, 'editPeserta']
+    )->name('kegiatan.edit-peserta');
 
-Route::put(
-    '/kegiatan/{kegiatan}/update-peserta',
-    [KegiatanController::class, 'updatePeserta']
-)->name('kegiatan.update-peserta');
+    Route::put(
+        '/kegiatan/{kegiatan}/update-peserta',
+        [KegiatanController::class, 'updatePeserta']
+    )->name('kegiatan.update-peserta');
 
+    Route::get(
+        '/kegiatan/{id}/laporan',
+        [KegiatanController::class, 'generateLaporan']
+    )->name('kegiatan.laporan');
 
-Route::get(
-    '/kegiatan/{id}/laporan',
-    [KegiatanController::class, 'generateLaporan']
-)->name('kegiatan.laporan');
+    Route::get(
+        '/kegiatan/generate-pdf',
+        [KegiatanController::class, 'generatePdf']
+    )->name('kegiatan.generate.pdf');
 
-Route::get(
-    '/kegiatan/generate-pdf',
-    [KegiatanController::class, 'generatePdf']
-)->name('kegiatan.generate.pdf');
-
-Route::resource(
-    'kegiatan',
-    KegiatanController::class
-);
+    Route::resource(
+        'kegiatan',
+        KegiatanController::class
+    );
 
     /*
 |--------------------------------------------------------------------------
@@ -184,54 +181,54 @@ Route::resource(
 |--------------------------------------------------------------------------
 */
 
-Route::get(
-    '/kegiatan/{id}/absensi',
-    [AbsensiKegiatanController::class, 'create']
-)->name('kegiatan.absensi');
+    Route::get(
+        '/kegiatan/{id}/absensi',
+        [AbsensiKegiatanController::class, 'create']
+    )->name('kegiatan.absensi');
 
-Route::post(
-    '/kegiatan/{id}/absensi',
-    [AbsensiKegiatanController::class, 'store']
-)->name('kegiatan.absensi.store');
+    Route::post(
+        '/kegiatan/{id}/absensi',
+        [AbsensiKegiatanController::class, 'store']
+    )->name('kegiatan.absensi.store');
 
-/*
-|--------------------------------------------------------------------------
-| DOKUMENTASI KEGIATAN
-|--------------------------------------------------------------------------
-*/
+    /*
+    |--------------------------------------------------------------------------
+    | DOKUMENTASI KEGIATAN
+    |--------------------------------------------------------------------------
+    */
 
-Route::get(
-    '/kegiatan/{id}/dokumentasi',
-    [DokumentasiKegiatanController::class, 'index']
-)->name('kegiatan.dokumentasi.index');
+    Route::get(
+        '/kegiatan/{id}/dokumentasi',
+        [DokumentasiKegiatanController::class, 'index']
+    )->name('kegiatan.dokumentasi.index');
 
-Route::get(
-    '/kegiatan/{id}/dokumentasi/create',
-    [DokumentasiKegiatanController::class, 'create']
-)->name('kegiatan.dokumentasi.create');
+    Route::get(
+        '/kegiatan/{id}/dokumentasi/create',
+        [DokumentasiKegiatanController::class, 'create']
+    )->name('kegiatan.dokumentasi.create');
 
-Route::post(
-    '/kegiatan/dokumentasi/store',
-    [DokumentasiKegiatanController::class, 'store']
-)->name('kegiatan.dokumentasi.store');
+    Route::post(
+        '/kegiatan/dokumentasi/store',
+        [DokumentasiKegiatanController::class, 'store']
+    )->name('kegiatan.dokumentasi.store');
 
-Route::get(
-    '/kegiatan/dokumentasi/{id}/edit',
-    [DokumentasiKegiatanController::class, 'edit']
-)->name('kegiatan.dokumentasi.edit');
+    Route::get(
+        '/kegiatan/dokumentasi/{id}/edit',
+        [DokumentasiKegiatanController::class, 'edit']
+    )->name('kegiatan.dokumentasi.edit');
 
-Route::put(
-    '/kegiatan/dokumentasi/{id}',
-    [DokumentasiKegiatanController::class, 'update']
-)->name('kegiatan.dokumentasi.update');
+    Route::put(
+        '/kegiatan/dokumentasi/{id}',
+        [DokumentasiKegiatanController::class, 'update']
+    )->name('kegiatan.dokumentasi.update');
 
-Route::get('/dokumentasi/{dokumentasi}/lihat', [DokumentasiKegiatanController::class, 'lihat'])
-    ->name('kegiatan.dokumentasi.lihat');
-    
-Route::delete(
-    '/kegiatan/dokumentasi/{id}',
-    [DokumentasiKegiatanController::class, 'destroy']
-)->name('kegiatan.dokumentasi.destroy');
+    Route::get('/dokumentasi/{dokumentasi}/lihat', [DokumentasiKegiatanController::class, 'lihat'])
+        ->name('kegiatan.dokumentasi.lihat');
+
+    Route::delete(
+        '/kegiatan/dokumentasi/{id}',
+        [DokumentasiKegiatanController::class, 'destroy']
+    )->name('kegiatan.dokumentasi.destroy');
     /*
     |--------------------------------------------------------------------------
     | RIWAYAT KESEHATAN

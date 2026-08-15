@@ -18,7 +18,7 @@ class Dokumen extends Model
 
         'user_id',
 
-        'retensi_sampai'
+        'retensi_sampai',
 
     ];
 

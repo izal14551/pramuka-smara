@@ -41,7 +41,7 @@ class DashboardController extends Controller
         $dokumenAkanExpired = Dokumen::whereNotNull('retensi_sampai')
             ->whereBetween('retensi_sampai', [
                 Carbon::today(),
-                Carbon::today()->addDays(30)
+                Carbon::today()->addDays(30),
             ])
             ->orderBy('retensi_sampai')
             ->get();
@@ -104,12 +104,13 @@ class DashboardController extends Controller
 
         ]);
     }
+
     public function expired()
     {
         $dokumen = Dokumen::whereNotNull('retensi_sampai')
             ->whereBetween('retensi_sampai', [
                 Carbon::today(),
-                Carbon::today()->addDays(30)
+                Carbon::today()->addDays(30),
             ])
             ->orderBy('retensi_sampai')
             ->get();

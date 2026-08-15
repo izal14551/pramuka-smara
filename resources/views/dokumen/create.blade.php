@@ -43,7 +43,7 @@
                         @else
                             <select name="kategori" id="kategori" class="form-select @error('kategori') is-invalid @enderror" required>
                                 <option value="">-- Pilih Kategori --</option>
-                                @foreach(['Struktur Organisasi', 'Data Anggota', 'Riwayat Kesehatan', 'Administrasi Umum', 'Proposal', 'Laporan Kegiatan', 'Dokumentasi'] as $item)
+                                @foreach(['Struktur Organisasi', 'Data Anggota', 'Riwayat Kesehatan', 'Administrasi Umum', 'Adat Ambalan', 'Proposal', 'Absensi', 'Program Kerja', 'SK', 'Sertifikat', 'Laporan Kegiatan'] as $item)
                                     <option value="{{ $item }}" {{ old('kategori') == $item ? 'selected' : '' }}>
                                         {{ $item }}
                                     </option>

@@ -10,11 +10,10 @@ class DokumenController extends Controller
 {
     private function checkAdmin()
     {
-        abort_unless(auth()->check() && auth()->user()->isAdmin(),403,'Anda tidak memiliki hak akses.');
+        abort_unless(auth()->check() && auth()->user()->isAdmin(), 403, 'Anda tidak memiliki hak akses.');
     }
 
     public function index()
-    
     {
         $data = Dokumen::orderBy('kategori')
             ->orderByDesc('created_at')
@@ -35,7 +34,7 @@ class DokumenController extends Controller
                 $query->where(
                     'judul_dokumen',
                     'like',
-                    '%' . $request->search . '%'
+                    '%'.$request->search.'%'
                 );
 
             })
@@ -56,13 +55,13 @@ class DokumenController extends Controller
 
             $item->retensi_format =
                 optional($item->retensi_sampai)->format('d-m-Y');
-                if (empty($item->retensi_sampai)) {
+            if (empty($item->retensi_sampai)) {
 
-                    $item->status_retensi = '-';
-                    $item->badge_retensi = 'secondary';
+                $item->status_retensi = '-';
+                $item->badge_retensi = 'secondary';
 
-                    return $item;
-                }
+                return $item;
+            }
 
             $hari = now()->diffInDays($item->retensi_sampai, false);
 
@@ -73,26 +72,26 @@ class DokumenController extends Controller
 
             } elseif ($hari <= 7) {
 
-                $item->status_retensi = $hari . ' Hari Lagi';
+                $item->status_retensi = $hari.' Hari Lagi';
                 $item->badge_retensi = 'danger';
 
             } elseif ($hari <= 30) {
 
-                $item->status_retensi = $hari . ' Hari Lagi';
+                $item->status_retensi = $hari.' Hari Lagi';
                 $item->badge_retensi = 'warning';
 
             } elseif ($hari < 365) {
 
                 $bulan = floor($hari / 30);
 
-                $item->status_retensi = $bulan . ' Bulan Lagi';
+                $item->status_retensi = $bulan.' Bulan Lagi';
                 $item->badge_retensi = 'success';
 
             } else {
 
                 $tahun = floor($hari / 365);
 
-                $item->status_retensi = $tahun . ' Tahun Lagi';
+                $item->status_retensi = $tahun.' Tahun Lagi';
                 $item->badge_retensi = 'success';
 
             }
@@ -125,9 +124,9 @@ class DokumenController extends Controller
         $this->checkAdmin();
 
         $request->validate([
-            'judul_dokumen'=>'required',
-            'kategori'=>'required',
-            'file'=>'required|mimes:pdf,doc,docx,jpg,jpeg,png|max:4096',
+            'judul_dokumen' => 'required',
+            'kategori' => 'required',
+            'file' => 'required|mimes:pdf,doc,docx,jpg,jpeg,png|max:4096',
         ]);
 
         $file = DocumentStorageService::storeUpload(
@@ -141,6 +140,7 @@ class DokumenController extends Controller
             auth()->id(),
             $request->deskripsi
         );
+
         return redirect()
             ->route(
                 'dokumen.kategori',
@@ -155,6 +155,7 @@ class DokumenController extends Controller
     public function edit(Dokumen $dokuman)
     {
         $this->checkAdmin();
+
         return view('dokumen.edit', compact('dokuman'));
     }
 
@@ -163,17 +164,17 @@ class DokumenController extends Controller
         $this->checkAdmin();
 
         $request->validate([
-            'judul_dokumen'=>'required',
-            'kategori'=>'required',
-            'file'=>'nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:4096',
+            'judul_dokumen' => 'required',
+            'kategori' => 'required',
+            'file' => 'nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:4096',
         ]);
 
         DocumentStorageService::updateUpload(
             $dokuman,
             [
-                'judul_dokumen'=>$request->judul_dokumen,
-                'kategori'=>$request->kategori,
-                'deskripsi'=>$request->deskripsi,
+                'judul_dokumen' => $request->judul_dokumen,
+                'kategori' => $request->kategori,
+                'deskripsi' => $request->deskripsi,
             ],
             $request->file('file')
         );
@@ -214,9 +215,9 @@ class DokumenController extends Controller
 
     public function lihat(Dokumen $dokuman)
     {
-        $path = storage_path('app/public/' . $dokuman->file);
+        $path = storage_path('app/public/'.$dokuman->file);
 
-        if (!file_exists($path)) {
+        if (! file_exists($path)) {
             abort(404, 'File tidak ditemukan.');
         }
 

@@ -6,9 +6,9 @@
     $headers = [
         ['label' => 'No', 'style' => 'width: 50px;', 'class' => 'text-center'],
         ['label' => 'Nama Lengkap', 'style' => 'width: 220px;', 'class' => 'text-start'],
-        ['label' => 'NIS', 'style' => 'width: 190px;', 'class' => 'text-center'],
+        ['label' => 'NIS', 'style' => 'width: 160px;', 'class' => 'text-center'],
         ['label' => 'Kelas', 'style' => 'width: 90px;', 'class' => 'text-center'],
-        ['label' => 'Angkatan', 'style' => 'width: 90px;', 'class' => 'text-center'],
+        ['label' => 'Angkatan', 'style' => 'width: 100px;', 'class' => 'text-center'],
         ['label' => 'Jenis Kelamin', 'style' => 'width: 140px;', 'class' => 'text-center'],
         ['label' => 'No. HP', 'style' => 'width: 150px;', 'class' => 'text-center'],
         ['label' => 'Alamat', 'style' => 'width: 240px;', 'class' => 'text-start'],

@@ -37,10 +37,10 @@ class UserController extends Controller
 
         $users = User::when($search, function ($query) use ($search) {
 
-                $query->where('name', 'like', "%{$search}%")
-                      ->orWhere('email', 'like', "%{$search}%");
+            $query->where('name', 'like', "%{$search}%")
+                ->orWhere('email', 'like', "%{$search}%");
 
-            })
+        })
             ->orderBy('name')
             ->paginate(10)
             ->withQueryString();
@@ -110,17 +110,17 @@ class UserController extends Controller
 
         if ($request->role !== 'Pengurus') {
 
-        if (User::where('role', $request->role)->exists()) {
+            if (User::where('role', $request->role)->exists()) {
 
-            return back()
-                ->withInput()
-                ->withErrors([
-                    'role' => 'Role tersebut sudah memiliki akun.'
-                ]);
+                return back()
+                    ->withInput()
+                    ->withErrors([
+                        'role' => 'Role tersebut sudah memiliki akun.',
+                    ]);
+
+            }
 
         }
-
-    }
 
         User::create([
 
@@ -181,8 +181,7 @@ class UserController extends Controller
 
             'name' => 'required',
 
-            'email' =>
-            'required|email|unique:users,email,' . $akun->id,
+            'email' => 'required|email|unique:users,email,'.$akun->id,
 
             'role' => 'required|in:Pradana,Kerani,Pengurus,Pembina,Pelatih',
 
@@ -212,8 +211,7 @@ class UserController extends Controller
 
                 ->withErrors([
 
-                    'role' =>
-                    'Role tersebut sudah digunakan akun lain.'
+                    'role' => 'Role tersebut sudah digunakan akun lain.',
 
                 ]);
 
@@ -239,14 +237,13 @@ class UserController extends Controller
 
             $request->validate([
 
-                'password' => 'min:6|confirmed'
+                'password' => 'min:6|confirmed',
 
             ]);
 
             $akun->update([
 
-                'password' =>
-                Hash::make($request->password)
+                'password' => Hash::make($request->password),
 
             ]);
 

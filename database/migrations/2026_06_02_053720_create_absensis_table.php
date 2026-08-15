@@ -10,30 +10,30 @@ return new class extends Migration
      * Run the migrations.
      */
     public function up(): void
-{
-    Schema::create('absensis', function (Blueprint $table) {
+    {
+        Schema::create('absensis', function (Blueprint $table) {
 
-        $table->id();
+            $table->id();
 
-        $table->foreignId('kegiatan_id')
-              ->constrained()
-              ->onDelete('cascade');
+            $table->foreignId('kegiatan_id')
+                ->constrained()
+                ->onDelete('cascade');
 
-        $table->foreignId('anggota_id')
-              ->constrained()
-              ->onDelete('cascade');
+            $table->foreignId('anggota_id')
+                ->constrained()
+                ->onDelete('cascade');
 
-        $table->enum('status', [
+            $table->enum('status', [
 
-            'Hadir',
-            'Izin',
-            'Sakit',
-            'Tidak Hadir'
+                'Hadir',
+                'Izin',
+                'Sakit',
+                'Tidak Hadir',
 
-        ]);
+            ]);
 
-        $table->timestamps();
+            $table->timestamps();
 
-    });
-}
+        });
+    }
 };

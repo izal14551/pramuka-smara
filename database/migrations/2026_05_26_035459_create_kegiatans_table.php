@@ -21,7 +21,7 @@ return new class extends Migration
             $table->enum('status', [
                 'Akan Datang',
                 'Berlangsung',
-                'Selesai'
+                'Selesai',
             ])->default('Akan Datang');
 
             $table->text('deskripsi')->nullable();

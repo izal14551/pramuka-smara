@@ -31,6 +31,7 @@ class Kegiatan extends Model
     {
         return $this->hasMany(AbsensiKegiatan::class);
     }
+
     public function dokumen()
     {
         return $this->hasMany(

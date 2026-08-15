@@ -2,17 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Support\Facades\DB;
-use Throwable;
 use App\Models\Anggota;
 use App\Models\Kegiatan;
 use App\Models\Kesehatan;
-use App\Models\PesertaKegiatan;
 use App\Models\StrukturOrganisasi;
-use App\Models\DokumentasiKegiatan;
-use App\Models\Absensi;
 use App\Services\KepengurusanService;
-use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Throwable;
 
 class PeriodeController extends Controller
 {

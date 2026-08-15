@@ -37,6 +37,7 @@ class MigrateLegacyDocuments extends Command
             ) {
                 $this->line("SKIP : {$oldPath}");
                 $skipped++;
+
                 continue;
             }
 
@@ -67,6 +68,7 @@ class MigrateLegacyDocuments extends Command
             } else {
                 $this->error("GAGAL : {$oldPath} (file tidak ditemukan)");
                 $failed++;
+
                 continue;
             }
 
@@ -83,8 +85,8 @@ class MigrateLegacyDocuments extends Command
         $this->newLine();
         $this->info('=== SELESAI ===');
         $this->table(
-            ['Migrasi','Skip','Gagal'],
-            [[$migrated,$skipped,$failed]]
+            ['Migrasi', 'Skip', 'Gagal'],
+            [[$migrated, $skipped, $failed]]
         );
 
         $this->comment('Silakan cek storage/app/public/arsip dan tabel dokumens.');

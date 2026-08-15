@@ -7,8 +7,6 @@ use App\Models\Kegiatan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Intervention\Image\ImageManager;
-use Intervention\Image\Drivers\Gd\Driver;
 
 class DokumentasiKegiatanController extends Controller
 {
@@ -22,6 +20,7 @@ class DokumentasiKegiatanController extends Controller
             'public'
         );
     }
+
     /**
      * Menampilkan seluruh dokumentasi suatu kegiatan.
      */
@@ -58,11 +57,11 @@ class DokumentasiKegiatanController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'kegiatan_id'       => 'required|exists:kegiatans,id',
+            'kegiatan_id' => 'required|exists:kegiatans,id',
             'judul_dokumentasi' => 'required|string|max:255',
-            'file'              => 'required|array|min:1',
-            'file.*'            => 'mimes:jpg,jpeg,png|max:4096',
-            'deskripsi'         => 'nullable|string',
+            'file' => 'required|array|min:1',
+            'file.*' => 'mimes:jpg,jpeg,png|max:4096',
+            'deskripsi' => 'nullable|string',
         ]);
 
         foreach ($request->file('file') as $foto) {
@@ -70,11 +69,11 @@ class DokumentasiKegiatanController extends Controller
             $path = $this->simpanGambar($foto);
 
             DokumentasiKegiatan::create([
-                'kegiatan_id'       => $request->kegiatan_id,
+                'kegiatan_id' => $request->kegiatan_id,
                 'judul_dokumentasi' => $request->judul_dokumentasi,
                 'jenis_dokumentasi' => 'Foto Kegiatan',
-                'file'              => $path,
-                'deskripsi'         => $request->deskripsi,
+                'file' => $path,
+                'deskripsi' => $request->deskripsi,
             ]);
 
         }
@@ -91,52 +90,52 @@ class DokumentasiKegiatanController extends Controller
     }
 
     public function edit($id)
-{
-    $dokumentasi = DokumentasiKegiatan::findOrFail($id);
+    {
+        $dokumentasi = DokumentasiKegiatan::findOrFail($id);
 
-    return view(
-        'kegiatan.dokumentasi.edit',
-        compact('dokumentasi')
-    );
-}
-
-public function update(Request $request, $id)
-{
-    $request->validate([
-        'judul_dokumentasi' => 'required|max:255',
-        'deskripsi' => 'nullable|string',
-        'file' => 'nullable|image|mimes:jpg,jpeg,png|max:4096',
-    ]);
-
-    $dokumentasi = DokumentasiKegiatan::findOrFail($id);
-
-    if ($request->hasFile('file')) {
-
-        Storage::disk('public')->delete(
-            $dokumentasi->file
+        return view(
+            'kegiatan.dokumentasi.edit',
+            compact('dokumentasi')
         );
-        $path = $this->simpanGambar(
-            $request->file('file')
-        );
-
-        $dokumentasi->file = $path;
     }
 
-    $dokumentasi->judul_dokumentasi = $request->judul_dokumentasi;
-    $dokumentasi->deskripsi = $request->deskripsi;
+    public function update(Request $request, $id)
+    {
+        $request->validate([
+            'judul_dokumentasi' => 'required|max:255',
+            'deskripsi' => 'nullable|string',
+            'file' => 'nullable|image|mimes:jpg,jpeg,png|max:4096',
+        ]);
 
-    $dokumentasi->save();
+        $dokumentasi = DokumentasiKegiatan::findOrFail($id);
 
-    return redirect()
-        ->route(
-            'kegiatan.dokumentasi.index',
-            $dokumentasi->kegiatan_id
-        )
-        ->with(
-            'success',
-            'Dokumentasi berhasil diperbarui.'
-        );
-}
+        if ($request->hasFile('file')) {
+
+            Storage::disk('public')->delete(
+                $dokumentasi->file
+            );
+            $path = $this->simpanGambar(
+                $request->file('file')
+            );
+
+            $dokumentasi->file = $path;
+        }
+
+        $dokumentasi->judul_dokumentasi = $request->judul_dokumentasi;
+        $dokumentasi->deskripsi = $request->deskripsi;
+
+        $dokumentasi->save();
+
+        return redirect()
+            ->route(
+                'kegiatan.dokumentasi.index',
+                $dokumentasi->kegiatan_id
+            )
+            ->with(
+                'success',
+                'Dokumentasi berhasil diperbarui.'
+            );
+    }
 
     /**
      * Hapus dokumentasi.
@@ -166,9 +165,9 @@ public function update(Request $request, $id)
 
     public function lihat(DokumentasiKegiatan $dokumentasi)
     {
-        $path = storage_path('app/public/' . $dokumentasi->file);
+        $path = storage_path('app/public/'.$dokumentasi->file);
 
-        if (!file_exists($path)) {
+        if (! file_exists($path)) {
             abort(404, 'Gambar tidak ditemukan.');
         }
 

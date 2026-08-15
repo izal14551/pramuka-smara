@@ -4,9 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Anggota;
 use App\Models\Kesehatan;
+use App\Services\DocumentStorageService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
-use App\Services\DocumentStorageService;
 
 class KesehatanController extends Controller
 {
@@ -26,10 +26,10 @@ class KesehatanController extends Controller
         foreach ([
             $request->riwayat_penyakit,
             $request->alergi,
-            $request->kondisi_khusus
+            $request->kondisi_khusus,
         ] as $field) {
 
-            if (!empty(trim($field))) {
+            if (! empty(trim($field))) {
 
                 $data = array_filter(
                     array_map(
@@ -60,31 +60,26 @@ class KesehatanController extends Controller
         $search = $request->search;
 
         $data = Kesehatan::with('anggota')
-
             ->when($search, function ($query) use ($search) {
 
-                $query->where('golongan_darah', 'like', "%{$search}%")
+                $query->where(function ($q) use ($search) {
 
-                    ->orWhere('riwayat_penyakit', 'like', "%{$search}%")
+                    $q->where('golongan_darah', 'like', "%{$search}%")
+                        ->orWhere('riwayat_penyakit', 'like', "%{$search}%")
+                        ->orWhere('alergi', 'like', "%{$search}%")
+                        ->orWhere('kondisi_khusus', 'like', "%{$search}%")
+                        ->orWhere('status_kelayakan', 'like', "%{$search}%")
+                        ->orWhereHas('anggota', function ($q) use ($search) {
+                            $q->where('nama', 'like', "%{$search}%");
+                        });
 
-                    ->orWhere('alergi', 'like', "%{$search}%")
-
-                    ->orWhere('kondisi_khusus', 'like', "%{$search}%")
-
-                    ->orWhere('status_kelayakan', 'like', "%{$search}%")
-
-                    ->orWhereHas('anggota', function ($q) use ($search) {
-
-                        $q->where('nama', 'like', "%{$search}%");
-
-                    });
+                });
 
             })
-
-            ->latest()
-
+            ->join('anggotas', 'kesehatans.anggota_id', '=', 'anggotas.id')
+            ->orderBy('anggotas.nama', 'asc')
+            ->select('kesehatans.*')
             ->paginate(10)
-
             ->withQueryString();
 
         return view(
@@ -130,11 +125,11 @@ class KesehatanController extends Controller
         }
 
         Kesehatan::create([
-            'anggota_id'=>$request->anggota_id,
-            'golongan_darah'=>$request->golongan_darah,
-            'riwayat_penyakit'=>$request->riwayat_penyakit,
-            'alergi'=>$request->alergi,
-            'kondisi_khusus'=>$request->kondisi_khusus,
+            'anggota_id' => $request->anggota_id,
+            'golongan_darah' => $request->golongan_darah,
+            'riwayat_penyakit' => $request->riwayat_penyakit,
+            'alergi' => $request->alergi,
+            'kondisi_khusus' => $request->kondisi_khusus,
             'status_kelayakan' => $request->status_mode == 'otomatis'
                 ? $this->hitungStatus($request)
                 : $request->status_mode,
@@ -143,20 +138,20 @@ class KesehatanController extends Controller
         $this->generatePdf(false);
 
         return redirect()->route('kesehatan.index')
-            ->with('success','Data kesehatan berhasil ditambahkan.');
+            ->with('success', 'Data kesehatan berhasil ditambahkan.');
     }
 
     public function edit(Kesehatan $kesehatan)
     {
         $this->checkAdmin();
 
-        return view('kesehatan.edit',[
-            'kesehatan'=>$kesehatan,
-            'anggota'=>Anggota::all()
+        return view('kesehatan.edit', [
+            'kesehatan' => $kesehatan,
+            'anggota' => Anggota::all(),
         ]);
     }
 
-    public function update(Request $request,Kesehatan $kesehatan)
+    public function update(Request $request, Kesehatan $kesehatan)
     {
         $this->checkAdmin();
         $request->validate([
@@ -168,11 +163,11 @@ class KesehatanController extends Controller
         ]);
 
         $kesehatan->update([
-            'anggota_id'=>$request->anggota_id,
-            'golongan_darah'=>$request->golongan_darah,
-            'riwayat_penyakit'=>$request->riwayat_penyakit,
-            'alergi'=>$request->alergi,
-            'kondisi_khusus'=>$request->kondisi_khusus,
+            'anggota_id' => $request->anggota_id,
+            'golongan_darah' => $request->golongan_darah,
+            'riwayat_penyakit' => $request->riwayat_penyakit,
+            'alergi' => $request->alergi,
+            'kondisi_khusus' => $request->kondisi_khusus,
             'status_kelayakan' => $request->status_mode == 'otomatis'
                 ? $this->hitungStatus($request)
                 : $request->status_mode,
@@ -181,7 +176,7 @@ class KesehatanController extends Controller
         $this->generatePdf(false);
 
         return redirect()->route('kesehatan.index')
-            ->with('success','Data kesehatan berhasil diperbarui.');
+            ->with('success', 'Data kesehatan berhasil diperbarui.');
     }
 
     public function destroy(Kesehatan $kesehatan)
@@ -193,20 +188,24 @@ class KesehatanController extends Controller
         $this->generatePdf(false);
 
         return redirect()->route('kesehatan.index')
-            ->with('success','Data kesehatan berhasil dihapus.');
+            ->with('success', 'Data kesehatan berhasil dihapus.');
     }
 
-    public function generatePdf($redirect=true)
+    public function generatePdf($redirect = true)
     {
         $this->checkAdmin();
 
         $tahun = date('Y');
 
-        $kesehatan = Kesehatan::with('anggota')->get();
+        $kesehatan = Kesehatan::with('anggota')
+            ->join('anggotas', 'kesehatans.anggota_id', '=', 'anggotas.id')
+            ->orderBy('anggotas.nama', 'asc')
+            ->select('kesehatans.*')
+            ->get();
 
         $pdf = Pdf::loadView(
             'pdf.kesehatan',
-            compact('kesehatan','tahun')
+            compact('kesehatan', 'tahun')
         )->setPaper('A4', 'landscape');
 
         DocumentStorageService::saveGeneratedDocument(
@@ -219,10 +218,10 @@ class KesehatanController extends Controller
             auth()->id()
         );
 
-        if($redirect){
+        if ($redirect) {
             return redirect()
                 ->route('dokumen.index')
-                ->with('success','PDF Riwayat Kesehatan berhasil diperbarui dan diarsipkan.');
+                ->with('success', 'PDF Riwayat Kesehatan berhasil diperbarui dan diarsipkan.');
         }
 
         return true;

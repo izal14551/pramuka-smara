@@ -11,7 +11,7 @@ $headers = [
     ['label' => 'Tanggal Upload', 'style' => 'width: 120px;', 'class' => 'text-center'],
     ['label' => 'Retensi Sampai', 'style' => 'width: 130px;', 'class' => 'text-center'],
     ['label' => 'Status Retensi', 'style' => 'width: 140px;', 'class' => 'text-center'],
-    ['label' => 'Aksi', 'style' => 'width: 180px;', 'class' => 'text-center'],
+    ['label' => 'Aksi', 'style' => 'width: 280px;', 'class' => 'text-center'],
 ];
 @endphp
 
@@ -78,6 +78,15 @@ $headers = [
                                 <a href="{{ route('dokumen.download', $row->id) }}" class="btn btn-success btn-sm px-2 py-1 text-nowrap" title="Download Dokumen">
                                     <i class="bi bi-download me-1"></i> Download
                                 </a>
+                                @if(auth()->user()->isAdmin())
+                                        <form action="{{ route('dokumen.destroy', $row->id) }}" method="POST" class="d-inline">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-danger btn-sm px-2 py-1 text-nowrap btn-delete"  title="Hapus Dokumen">
+                                                <i class="bi bi-trash-fill me-1"></i> Hapus
+                                            </button>
+                                        </form>
+                                    @endif
                             </div>
                         </td>
                     </tr>

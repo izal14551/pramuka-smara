@@ -9,7 +9,6 @@ use App\Models\Kegiatan;
 use App\Models\Kesehatan;
 use App\Models\PesertaKegiatan;
 use App\Models\StrukturOrganisasi;
-use Illuminate\Support\Facades\DB;
 
 class KepengurusanService
 {
